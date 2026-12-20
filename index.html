@@ -15,29 +15,44 @@
       <div class="blackhole-mini"></div>
       <span>Z-MAIL</span>
     </div>
-    <button class="nav-btn" onclick="scrollToSection('inbox-card')">صندوق الوارد</button>
+    <div class="top-actions">
+      <button class="nav-btn" onclick="scrollToSection('inbox-card')">صندوق الوارد</button>
+      <button id="logoutBtn" class="nav-btn logout-btn hidden" onclick="logoutEmail()">خروج</button>
+    </div>
   </header>
 
-  <!-- القسم الرئيسي مع الثقب الأسود البنفسجي -->
+  <!-- القسم الرئيسي -->
   <main class="container">
     <section class="hero-card card">
       <div class="blackhole-wrapper">
         <div class="blackhole-ring"></div>
         <div class="blackhole-core"></div>
       </div>
-      <h1>أنشئ بريدك الإلكتروني الفوري</h1>
-      <p>احصل على عنوان بريد إلكتروني حقيقي يعمل في جميع المواقع والتطبيقات، مع صندوق وارد فوري وبدون إعلانات.</p>
+      <h1>أنشئ بريدك الإلكتروني المحمي</h1>
+      <p>احجز عنوان بريدك الخاص بكلمة مرور ليعمل في تطبيقاتك وجميع المواقع مع صندوق وارد خاص بك وحدك.</p>
 
-      <!-- نموذج إنشاء الإيميل -->
-      <div class="create-box">
-        <div class="input-group">
-          <input type="text" id="usernameInput" placeholder="اكتب اسم المستخدم (مثلاً: ahmed)" maxlength="20" />
-          <span class="domain-tag">@zmail.is-a.dev</span>
-        </div>
-        <button class="neon-btn" onclick="createEmail()">إنشاء البريد الآن</button>
+      <!-- تبويبات إنشاء جديد / تسجيل دخول -->
+      <div id="authTabs" class="auth-tabs">
+        <button id="tabRegister" class="tab-btn active" onclick="switchMode('register')">إنشاء بريد جديد</button>
+        <button id="tabLogin" class="tab-btn" onclick="switchMode('login')">فتح بريدي الحالي</button>
       </div>
 
-      <!-- عرض البريد بعد الإنشاء -->
+      <!-- نموذج إنشاء الإيميل أو الدخول -->
+      <div class="create-box">
+        <div class="input-group">
+          <input type="text" id="usernameInput" placeholder="اسم المستخدم (مثلاً: ahmed)" maxlength="20" />
+          <span class="domain-tag">@zmail.is-a.dev</span>
+        </div>
+
+        <div class="input-group">
+          <input type="password" id="passwordInput" placeholder="كلمة المرور لحماية صندوق الوارد" minlength="6" />
+          <button type="button" class="toggle-pass" onclick="togglePassword()">👁️</button>
+        </div>
+
+        <button id="submitAuthBtn" class="neon-btn" onclick="handleAuth()">إنشاء البريد وحمايته</button>
+      </div>
+
+      <!-- عرض البريد النشط -->
       <div id="activeEmailBox" class="active-email hidden">
         <span>بريدك النشط:</span>
         <strong id="generatedAddress"></strong>
@@ -48,21 +63,21 @@
     <!-- بطاقات المميزات -->
     <section class="grid-cards">
       <div class="card feature-card">
-        <div class="icon-circle">⚡</div>
-        <h3>استقبال فوري للرسائل</h3>
-        <p>استقبل رموز التفعيل ورسائل التحقق من Gmail وجميع المنصات في ثوانٍ معدودة.</p>
+        <div class="icon-circle">🔐</div>
+        <h3>حماية بكلمة مرور</h3>
+        <p>لا يمكن لأي شخص فتح صندوق واردك أو قراءة رسائلك دون كلمة المرور الخاصة بك.</p>
       </div>
 
       <div class="card feature-card">
-        <div class="icon-circle">🛡️</div>
-        <h3>خصوصية وحماية كاملة</h3>
-        <p>بريد مخصص لتطبيقاتك وحساباتك يحميك من الرسائل المزعجة والاختراق.</p>
+        <div class="icon-circle">⚡</div>
+        <h3>استقبال فوري للرسائل</h3>
+        <p>استقبل رموز التفعيل ورسائل التحقق من جميع المواقع والتطبيقات في ثوانٍ.</p>
       </div>
 
       <div class="card feature-card">
         <div class="icon-circle">🔗</div>
-        <h3>متوافق مع جميع التطبيقات</h3>
-        <p>يعمل كعنوان بريد رسمي يمكنك ربطه واستخدامه عبر مختلف الخدمات الرقمية.</p>
+        <h3>متوافق مع تطبيقاتك</h3>
+        <p>يعمل كعنوان بريد رسمي لتسجيل الدخول في مشاريعك وتطبيقاتك المختلفة.</p>
       </div>
     </section>
 
@@ -74,7 +89,7 @@
       </div>
       <div id="messagesList" class="messages-list">
         <div class="empty-state">
-          <p>لا توجد رسائل واردة حالياً. أنشئ بريدك بالأعلى لبدء الاستقبال.</p>
+          <p>سجّل الدخول أو أنشئ بريدك بالأعلى لعرض رسائلك المحمية.</p>
         </div>
       </div>
     </section>
@@ -82,7 +97,7 @@
 
   <!-- الفوتر -->
   <footer class="footer">
-    <a href="https://zenon90.github.io/web" target="_blank" class="dev-link">
+    <a href="https://github.io" target="_blank" class="dev-link">
       <span class="blackhole-footer"></span>
       <span>تطوير: zenon 90</span>
     </a>
