@@ -361,7 +361,6 @@ async function initDiscordPage() {
     const avatarUrl = user.avatar
       ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
       : '../profile.png';
-    const bannerUrl = fbData.banner || '../back.png';
 
     let statusClass = 'presence-offline';
     let statusKey = 'discord_offline';
@@ -379,7 +378,6 @@ async function initDiscordPage() {
     const fullDesc = fbData.description || '';
     const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
 
-    document.getElementById('dcBanner').src = bannerUrl;
     document.getElementById('dcAvatar').src = avatarUrl;
     document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
     document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
