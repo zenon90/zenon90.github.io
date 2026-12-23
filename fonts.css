@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Horror Display';
+  src: url('./fonts/HorrorDisplay.woff2') format('woff2'),
+       url('./fonts/HorrorDisplay.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Monospace Custom';
+  src: url('./fonts/MonospaceCustom.woff2') format('woff2'),
+       url('./fonts/MonospaceCustom.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ff Bouya Messy';
+  src: url('./fonts/FfBouyaMessy.woff2') format('woff2'),
+       url('./fonts/FfBouyaMessy.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pt Bold Broken';
+  src: url('./fonts/PtBoldBroken.woff2') format('woff2'),
+       url('./fonts/PtBoldBroken.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
