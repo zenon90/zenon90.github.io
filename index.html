@@ -1,149 +1,48 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Z-Mail & Account | نظام الحسابات والبريد الموحد</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://googleapis.com" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zenon</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-
-  <!-- الشريط العلوي -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="blackhole-mini"></div>
-      <span>Z-ACCOUNT</span>
-    </div>
-    <div class="top-actions">
-      <button class="nav-btn" onclick="switchView('inbox-view')">البريد الوارد</button>
-      <button class="nav-btn" onclick="switchView('account-view')">إدارة الحساب</button>
-      <button id="logoutBtn" class="nav-btn logout-btn hidden" onclick="logoutEmail()">خروج</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- قسم الدخول وإنشاء الحساب والثقب الأسود -->
-    <section id="authSection" class="hero-card card">
-      <div class="blackhole-wrapper">
-        <div class="blackhole-ring"></div>
-        <div class="blackhole-core"></div>
-      </div>
-      <h1>حساب Z-Mail الموحد</h1>
-      <p>بريد إلكتروني حقيقي وحساب سحابي متكامل لإدارة خصوصيتك، أمانك، وتطبيقاتك المرتبطة في مكان واحد.</p>
-
-      <div id="authTabs" class="auth-tabs">
-        <button id="tabRegister" class="tab-btn active" onclick="switchMode('register')">إنشاء حساب وبريد</button>
-        <button id="tabLogin" class="tab-btn" onclick="switchMode('login')">تسجيل الدخول</button>
-      </div>
-
-      <div class="create-box">
-        <div class="input-group">
-          <input type="text" id="usernameInput" placeholder="اسم المستخدم (مثلاً: ahmed)" maxlength="20" />
-          <span class="domain-tag">@zmail.is-a.dev</span>
-        </div>
-
-        <div class="input-group">
-          <input type="password" id="passwordInput" placeholder="كلمة المرور لحماية الحساب" minlength="6" />
-          <button type="button" class="toggle-pass" onclick="togglePassword()">👁️</button>
-        </div>
-
-        <button id="submitAuthBtn" class="neon-btn" onclick="handleAuth()">إنشاء الحساب الآن</button>
-      </div>
-
-      <div id="activeEmailBox" class="active-email hidden">
-        <span>حسابك النشط:</span>
-        <strong id="generatedAddress"></strong>
-        <button class="copy-btn" onclick="copyEmail()">نسخ</button>
-      </div>
-    </section>
-
-    <!-- عرض 1: صندوق الوارد -->
-    <div id="inbox-view">
-      <section id="inbox-card" class="card inbox-section">
-        <div class="inbox-header">
-          <h2>صندوق الوارد (Inbox)</h2>
-          <button class="refresh-btn" onclick="refreshInbox()">تحديث الرسائل ↻</button>
-        </div>
-        <div id="messagesList" class="messages-list">
-          <div class="empty-state">
-            <p>سجّل الدخول أو أنشئ حسابك بالأعلى لعرض رسائلك وإدارة حسابك.</p>
+<body data-depth="0">
+  <main class="main-container">
+    <section class="hero-wrapper">
+      <div class="flip-container">
+        <div class="flip-inner" id="heroFlipInner">
+          <div class="flip-face">
+            <img class="flip-img" src="./profile.png" alt="zenon">
+            <div class="flip-caption" data-i18n="hero_avatar_caption">Current Avatar</div>
+          </div>
+          <div class="flip-face flip-back">
+            <img class="flip-img" src="./zenon-logo.png" alt="zenon brand logo">
+            <div class="flip-caption" data-i18n="hero_logo_caption">Brand Logo</div>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
 
-    <!-- عرض 2: لوحة إدارة الحساب المتكاملة -->
-    <div id="account-view" class="hidden">
-      <h2 style="margin-bottom: 16px; color: #c084fc; text-shadow: 0 0 10px rgba(192,132,252,0.5);">مركز إدارة حساب Z-Account</h2>
-      
-      <section class="grid-cards">
-        <!-- 1. الملف الشخصي -->
-        <div class="card feature-card">
-          <div class="icon-circle">👤</div>
-          <h3>الملف الشخصي والهوية</h3>
-          <p>تعديل الاسم الظاهر، الصورة الرمزية، النبذة التعريفية، وبيانات التواصل المرتبطة بهويتك الرقمية.</p>
-          <button class="nav-btn" style="margin-top:12px;" onclick="alert('سيتم فتح محرر الملف الشخصي')">تعديل البيانات</button>
-        </div>
+      <h1 class="hero-title">zenon</h1>
 
-        <!-- 2. الأمان والخصوصية -->
-        <div class="card feature-card">
-          <div class="icon-circle">🛡️</div>
-          <h3>الأمان والخصوصية</h3>
-          <p>تغيير كلمة المرور، تفعيل التحقق بخطوتين (2FA)، سجل الأجهزة النشطة، والتحكم في مشاركة البيانات.</p>
-          <button class="nav-btn" style="margin-top:12px;" onclick="alert('إعدادات الأمان والجلسات النشطة')">إعدادات الحماية</button>
+      <div class="battery-pill">
+        <div class="battery-icon-box">
+          <div class="battery-shell">
+            <div class="battery-fill" id="batteryFill" style="width: 0%;"></div>
+            <span class="battery-bolt" id="batteryBolt"></span>
+          </div>
+          <div class="battery-cap"></div>
         </div>
+        <span id="batteryText" data-i18n="battery_updating">Updating ...</span>
+      </div>
 
-        <!-- 3. التطبيقات المرتبطة (SSO) -->
-        <div class="card feature-card">
-          <div class="icon-circle">🔗</div>
-          <h3>التطبيقات المرتبطة (SSO)</h3>
-          <p>إدارة المواقع والتطبيقات التي سجلت الدخول إليها بحسابك، وسحب الصلاحيات من أي تطبيق بضغطة زر.</p>
-          <button class="nav-btn" style="margin-top:12px;" onclick="alert('قائمة التطبيقات المتصلة بحسابك')">إدارة الصلاحيات</button>
-        </div>
+      <p class="hero-bio" data-i18n="hero_bio">
+        Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.
+      </p>
 
-        <!-- 4. إدارة السحابة والنسخ الاحتياطي -->
-        <div class="card feature-card">
-          <div class="icon-circle">☁️</div>
-          <h3>إدارة السحابة (Z-Cloud)</h3>
-          <p>مراقبة المساحة التخزينية لرسائلك وملفاتك المزامنة عبر تطبيقاتك، وتنزيل نسخة احتياطية كاملة.</p>
-          <button class="nav-btn" style="margin-top:12px;" onclick="alert('المساحة المستخدمة: 2 ميجابايت من 1 جيجابايت')">فتح السحابة</button>
-        </div>
-
-        <!-- 5. الترقية إلى حساب أعمال -->
-        <div class="card feature-card">
-          <div class="icon-circle">🏢</div>
-          <h3>حساب الأعمال (Business)</h3>
-          <p>إنشاء إيميلات رسمية لفريق عملك، توثيق العلامة التجارية، وزيادة سعة الإرسال والاستقبال اليومية.</p>
-          <button class="neon-btn" style="margin-top:12px; padding:8px 16px; font-size:0.9rem;" onclick="alert('طلب ترقية إلى حساب أعمال')">ترقية للأعمال</button>
-        </div>
-
-        <!-- 6. الترقية إلى حساب مطور -->
-        <div class="card feature-card">
-          <div class="icon-circle">💻</div>
-          <h3>بوابة المطورين (Developer)</h3>
-          <p>الحصول على مفاتيح API ورموز SSO لربط تطبيقاتك ومواقعك بنظام تسجيل الدخول الموحد وإرسال الإيميلات.</p>
-          <button class="neon-btn" style="margin-top:12px; padding:8px 16px; font-size:0.9rem;" onclick="alert('تفعيل وضع المطور وإصدار API Key')">تفعيل وضع المطور</button>
-        </div>
-      </section>
-    </div>
+      <a class="more-about-link" href="./about" data-i18n="hero_more_about">More about me</a>
+    </section>
   </main>
-
-  <!-- الفوتر -->
-  <footer class="footer">
-    <a href="https://zenon90.github.io/web" target="_blank" class="dev-link">
-      <span class="blackhole-footer"></span>
-      <span>تطوير: zenon 90</span>
-    </a>
-    <p class="copyright">جميع الحقوق محفوظة zenon 90 ®</p>
-  </footer>
-
-  <script>
-    function switchView(viewId) {
-      document.getElementById('inbox-view').classList.toggle('hidden', viewId !== 'inbox-view');
-      document.getElementById('account-view').classList.toggle('hidden', viewId !== 'account-view');
-    }
-  </script>
-  <script type="module" src="app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
