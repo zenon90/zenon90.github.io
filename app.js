@@ -262,7 +262,7 @@ function renderShell() {
 
   const footerHTML = `
     <footer class="site-footer">
-      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no.ai">
+      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no-ai">
         <span>made fully by hand with zero AI-generated code</span>
         ${ICONS.heart}
       </a>
