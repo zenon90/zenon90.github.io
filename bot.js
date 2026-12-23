@@ -1,0 +1,101 @@
+const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
+const express = require('express');
+const pino = require('pino');
+
+const FIREBASE_DB_URL = 'https://zenon90-ebeb1-default-rtdb.firebaseio.com';
+const PHONE_NUMBER = '201117092028';
+const MY_JID = `${PHONE_NUMBER}@s.whatsapp.net`;
+
+const app = express();
+app.use(express.json());
+
+let phoneOnline = false;
+
+async function patchFirebase(path, payload) {
+  await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+function formatCairoTime() {
+  return new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'Africa/Cairo',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+app.post('/battery', async (req, res) => {
+  const { level, charging } = req.body || {};
+  if (typeof level === 'number') {
+    phoneOnline = true;
+    await patchFirebase('device', {
+      level: Math.round(level),
+      charging: Boolean(charging),
+      updatedAt: Date.now()
+    });
+  }
+  res.json({ ok: true });
+});
+
+app.get('/', (req, res) => {
+  res.send('zenon sync active');
+});
+
+async function startBot() {
+  const { state, saveCreds } = await useMultiFileAuthState('./auth_session');
+  const { version } = await fetchLatestBaileysVersion();
+
+  const sock = makeWASocket({
+    version,
+    auth: state,
+    logger: pino({ level: 'silent' }),
+    printQRInTerminal: false
+  });
+
+  if (!sock.authState.creds.registered) {
+    setTimeout(async () => {
+      const code = await sock.requestPairingCode(PHONE_NUMBER);
+      console.log('PAIRING CODE:', code);
+    }, 3000);
+  }
+
+  sock.ev.on('creds.update', saveCreds);
+
+  sock.ev.on('connection.update', async ({ connection }) => {
+    if (connection === 'open') {
+      await sock.presenceSubscribe(MY_JID);
+      await patchFirebase('whatsapp', {
+        status: 'online',
+        lastSeen: formatCairoTime(),
+        metaVerified: false,
+        metaOne: false,
+        metaSafety: true
+      });
+    } else if (connection === 'close') {
+      await patchFirebase('whatsapp', {
+        status: phoneOnline ? 'idle' : 'offline',
+        lastSeen: formatCairoTime()
+      });
+      setTimeout(startBot, 5000);
+    }
+  });
+
+  sock.ev.on('presence.update', async (update) => {
+    if (update.id === MY_JID && update.presences && update.presences[MY_JID]) {
+      const p = update.presences[MY_JID].lastKnownPresence;
+      const isAvailable = p === 'available' || p === 'composing' || p === 'recording';
+      await patchFirebase('whatsapp', {
+        status: isAvailable ? 'online' : (phoneOnline ? 'idle' : 'offline'),
+        lastSeen: formatCairoTime()
+      });
+    }
+  });
+}
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  startBot();
+});
