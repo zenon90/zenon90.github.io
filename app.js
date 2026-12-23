@@ -15,7 +15,7 @@ const ICONS = {
   contact: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
   follow: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
   heart: '<svg class="pulse-heart" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
-  bolt: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#A929FF"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  bolt: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#ffffff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
   shield: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l8 4v6c0 5.5-3.8 10-8 11-4.2-1-8-5.5-8-11V6l8-4z"/><polyline points="9 12 11 14 15 10"/></svg>'
 };
 
@@ -151,6 +151,34 @@ function getBasePath() {
 
 function getCurrentLang() {
   return localStorage.getItem('zenon_lang') || 'en';
+}
+
+function applyFavicon() {
+  const base = getBasePath();
+  let link = document.querySelector("link[rel*='icon']");
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+  }
+  link.type = 'image/png';
+  link.href = `${base}/logo.png`;
+}
+
+function formatTimestamp(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return String(ts);
+  const lang = getCurrentLang();
+  return d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
 }
 
 function applyLanguage(lang) {
@@ -348,89 +376,115 @@ async function initDiscordPage() {
   const container = document.getElementById('discordProfileRoot');
   if (!container) return;
 
-  try {
-    const [lanyardRes, fbRes] = await Promise.all([
-      fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`),
-      fetch(`${FIREBASE_DB_URL}/discord.json`)
-    ]);
-    const lanyardData = await lanyardRes.json();
-    const fbData = (await fbRes.json()) || {};
-    const d = lanyardData.data || {};
-    const user = d.discord_user || {};
+  async function refreshDiscord() {
+    try {
+      const [lanyardRes, fbRes] = await Promise.all([
+        fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`),
+        fetch(`${FIREBASE_DB_URL}/discord.json`)
+      ]);
+      const lanyardData = await lanyardRes.json();
+      const fbData = (await fbRes.json()) || {};
+      const d = lanyardData.data || {};
+      const user = d.discord_user || {};
 
-    const avatarUrl = user.avatar
-      ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
-      : '../profile.png';
+      const avatarUrl = user.avatar
+        ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
+        : '../profile.png';
 
-    let statusClass = 'presence-offline';
-    let statusKey = 'discord_offline';
-    if (d.discord_status === 'online' || d.discord_status === 'dnd') {
-      statusClass = 'presence-online';
-      statusKey = 'discord_online';
-    } else if (d.discord_status === 'idle') {
-      statusClass = 'presence-idle';
-      statusKey = 'discord_idle';
+      let statusClass = 'presence-offline';
+      let statusKey = 'discord_offline';
+      const nowTs = Date.now();
+
+      if (d.discord_status === 'online' || d.discord_status === 'dnd') {
+        statusClass = 'presence-online';
+        statusKey = 'discord_online';
+        fetch(`${FIREBASE_DB_URL}/discord.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lastSeenTs: nowTs, lastStatus: 'online' })
+        }).catch(() => {});
+      } else if (d.discord_status === 'idle') {
+        statusClass = 'presence-idle';
+        statusKey = 'discord_idle';
+        fetch(`${FIREBASE_DB_URL}/discord.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lastSeenTs: nowTs, lastStatus: 'idle' })
+        }).catch(() => {});
+      }
+
+      const exactTime = fbData.lastSeenTs ? formatTimestamp(fbData.lastSeenTs) : (fbData.lastSeen || formatTimestamp(nowTs));
+      const lastSeenText = exactTime ? ` : ${exactTime}` : '';
+
+      const customStatus = (d.activities || []).find((a) => a.type === 4);
+      const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
+      const fullDesc = fbData.description || '';
+      const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
+
+      document.getElementById('dcAvatar').src = avatarUrl;
+      document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
+      document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
+      document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
+      document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
+      document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
+      document.getElementById('dcShortBio').textContent = shortBio;
+      document.getElementById('dcDescription').textContent = fullDesc;
+
+      const badgesWrap = document.getElementById('dcBadgesList');
+      badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
+      applyLanguage(getCurrentLang());
+    } catch (e) {
+      document.getElementById('dcDisplayName').textContent = 'zenon';
     }
-
-    const lastSeenText = fbData.lastSeen ? ` - ${fbData.lastSeen}` : '';
-    const customStatus = (d.activities || []).find((a) => a.type === 4);
-    const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
-    const fullDesc = fbData.description || '';
-    const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
-
-    document.getElementById('dcAvatar').src = avatarUrl;
-    document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
-    document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
-    document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
-    document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
-    document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-    document.getElementById('dcShortBio').textContent = shortBio;
-    document.getElementById('dcDescription').textContent = fullDesc;
-
-    const badgesWrap = document.getElementById('dcBadgesList');
-    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-    applyLanguage(getCurrentLang());
-  } catch (e) {
-    document.getElementById('dcDisplayName').textContent = 'zenon';
   }
+
+  refreshDiscord();
+  setInterval(refreshDiscord, 15000);
 }
 
 async function initWhatsAppPage() {
   const container = document.getElementById('whatsappProfileRoot');
   if (!container) return;
 
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/whatsapp.json`);
-    const data = (await res.json()) || {};
+  async function refreshWhatsApp() {
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/whatsapp.json`);
+      const data = (await res.json()) || {};
 
-    let statusClass = 'presence-offline';
-    let statusKey = 'discord_offline';
-    if (data.status === 'online') {
-      statusClass = 'presence-online';
-      statusKey = 'discord_online';
-    } else if (data.status === 'idle') {
-      statusClass = 'presence-idle';
-      statusKey = 'discord_idle';
+      let statusClass = 'presence-offline';
+      let statusKey = 'discord_offline';
+      if (data.status === 'online') {
+        statusClass = 'presence-online';
+        statusKey = 'discord_online';
+      } else if (data.status === 'idle') {
+        statusClass = 'presence-idle';
+        statusKey = 'discord_idle';
+      }
+
+      const exactTime = data.lastSeenTs ? formatTimestamp(data.lastSeenTs) : (data.lastSeen || '');
+      const lastSeenText = exactTime ? ` : ${exactTime}` : '';
+
+      document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
+      document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
+      document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
+      document.getElementById('waShortBio').textContent = data.shortBio || '';
+      document.getElementById('waDescription').textContent = data.description || '';
+
+      const badges = [];
+      if (data.metaVerified) badges.push('Meta Verified');
+      if (data.metaOne) badges.push('Meta One');
+      if (data.metaSafety) badges.push('Meta Safety');
+
+      const badgesWrap = document.getElementById('waBadgesList');
+      badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
+      applyLanguage(getCurrentLang());
+    } catch (e) {
+      document.getElementById('waStatusLabel').setAttribute('data-i18n', 'discord_offline');
     }
-
-    const lastSeenText = data.lastSeen ? ` - ${data.lastSeen}` : '';
-    document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
-    document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
-    document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-    document.getElementById('waShortBio').textContent = data.shortBio || '';
-    document.getElementById('waDescription').textContent = data.description || '';
-
-    const badges = [];
-    if (data.metaVerified) badges.push('Meta Verified');
-    if (data.metaOne) badges.push('Meta One');
-    if (data.metaSafety) badges.push('Meta Safety');
-
-    const badgesWrap = document.getElementById('waBadgesList');
-    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-    applyLanguage(getCurrentLang());
-  } catch (e) {
-    document.getElementById('waStatusLabel').setAttribute('data-i18n', 'discord_offline');
   }
+
+  refreshWhatsApp();
+  setInterval(refreshWhatsApp, 15000);
 }
 
 async function initBlogListPage() {
@@ -467,6 +521,7 @@ async function initBlogListPage() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyFavicon();
   renderShell();
   const boltSlot = document.getElementById('batteryBolt');
   if (boltSlot) boltSlot.innerHTML = ICONS.bolt;
