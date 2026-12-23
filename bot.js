@@ -1,4 +1,4 @@
-const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, DisconnectReason } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, DisconnectReason } = require('@whiskeysockets/baileys');
 const express = require('express');
 const pino = require('pino');
 
@@ -80,23 +80,18 @@ async function startBot() {
     version,
     auth: state,
     logger: pino({ level: 'silent' }),
-    browser: Browsers.ubuntu('Chrome'),
-    printQRInTerminal: false,
-    syncFullHistory: false
+    printQRInTerminal: false
   });
 
   if (!sock.authState.creds.registered) {
-    console.log('REQUESTING PAIRING CODE FOR:', PHONE_NUMBER);
     setTimeout(async () => {
       try {
         const code = await sock.requestPairingCode(PHONE_NUMBER);
-        console.log('====================================');
         console.log('PAIRING CODE:', code);
-        console.log('====================================');
       } catch (err) {
         console.log('PAIRING ERROR:', err.message);
       }
-    }, 4000);
+    }, 3000);
   } else {
     console.log('WHATSAPP SESSION FOUND, CONNECTING...');
   }
@@ -129,7 +124,7 @@ async function startBot() {
         lastSeen: formatCairoTime(),
         lastSeenTs: Date.now(),
         metaVerified: false,
-        metaOne: false,
+        metaOne: true,
         metaSafety: true
       };
       if (bioText) payload.shortBio = String(bioText);
