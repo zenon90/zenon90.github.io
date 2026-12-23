@@ -1,11 +1,12 @@
 @import url('./fonts.css');
 
 :root {
-  --bg-base: #D8D8E9;
+  --bg-base: #07050c;
+  --card-bg: rgba(13, 9, 22, 0.92);
   --neon-purple: #49007A;
   --heading-purple: #A929FF;
-  --text-emerald: #00998A;
-  --sidebar-btn: #b3b3b3;
+  --text-emerald: #b589d6;
+  --sidebar-btn: #160e26;
   --heart-light: #c96bff;
   --font-en-body: 'Monospace Custom', monospace;
   --font-en-head: 'Horror Display', sans-serif;
@@ -27,7 +28,7 @@ html {
 body {
   min-height: 100vh;
   background-color: #000000;
-  background-image: linear-gradient(to bottom, rgba(216, 216, 233, 0.85) 0%, rgba(216, 216, 233, 0.45) 45%, rgba(0, 0, 0, 0.95) 85%, #000000 100%), url('./back.png');
+  background-image: linear-gradient(to bottom, rgba(7, 5, 12, 0.72) 0%, rgba(7, 5, 12, 0.88) 45%, rgba(0, 0, 0, 0.97) 85%, #000000 100%), url('./back.png');
   background-size: cover;
   background-position: top center;
   background-repeat: no-repeat;
@@ -65,10 +66,10 @@ html[dir="rtl"] .card-title {
   z-index: 100;
   height: 68px;
   padding: 0 20px;
-  background: rgba(216, 216, 233, 0.9);
-  backdrop-filter: blur(10px);
+  background: rgba(7, 5, 12, 0.92);
+  backdrop-filter: blur(12px);
   border-bottom: 2px solid var(--neon-purple);
-  box-shadow: 0 0 16px rgba(73, 0, 122, 0.65);
+  box-shadow: 0 0 18px rgba(73, 0, 122, 0.8);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -87,15 +88,16 @@ html[dir="rtl"] .card-title {
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--neon-purple);
-  box-shadow: 0 0 10px rgba(73, 0, 122, 0.7);
+  box-shadow: 0 0 12px rgba(73, 0, 122, 0.85);
 }
 
 .topbar-name {
-  color: var(--neon-purple);
+  color: var(--heading-purple);
   font-family: 'Monospace Custom', monospace;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(169, 41, 255, 0.65);
   user-select: none;
 }
 
@@ -105,7 +107,7 @@ html[dir="rtl"] .card-title {
   border-radius: 12px;
   background-color: var(--sidebar-btn);
   border: 2px solid var(--neon-purple);
-  box-shadow: 0 0 10px rgba(73, 0, 122, 0.6);
+  box-shadow: 0 0 12px rgba(73, 0, 122, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,13 +117,13 @@ html[dir="rtl"] .card-title {
 
 .sidebar-toggle:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 16px rgba(73, 0, 122, 0.9);
+  box-shadow: 0 0 18px rgba(169, 41, 255, 0.95);
 }
 
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.75);
   z-index: 190;
   opacity: 0;
   pointer-events: none;
@@ -139,9 +141,9 @@ html[dir="rtl"] .card-title {
   right: -290px;
   width: 280px;
   height: 100vh;
-  background: var(--bg-base);
+  background: #08050e;
   border-left: 2px solid var(--neon-purple);
-  box-shadow: -4px 0 24px rgba(73, 0, 122, 0.8);
+  box-shadow: -4px 0 26px rgba(73, 0, 122, 0.9);
   z-index: 200;
   padding: 24px 16px;
   display: flex;
@@ -160,12 +162,12 @@ html[dir="rtl"] .card-title {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(73, 0, 122, 0.3);
+  border-bottom: 1px solid rgba(73, 0, 122, 0.5);
   margin-bottom: 6px;
 }
 
 .sidebar-close {
-  background: transparent;
+  background: #120b20;
   border: 1.5px solid var(--neon-purple);
   border-radius: 8px;
   width: 34px;
@@ -182,9 +184,9 @@ html[dir="rtl"] .card-title {
   gap: 12px;
   padding: 11px 14px;
   border-radius: 14px;
-  background: rgba(216, 216, 233, 0.9);
+  background: #0f0a1a;
   border: 1.5px solid var(--neon-purple);
-  box-shadow: 0 0 8px rgba(73, 0, 122, 0.35);
+  box-shadow: 0 0 10px rgba(73, 0, 122, 0.45);
   color: var(--text-emerald);
   text-decoration: none;
   font-size: 0.95rem;
@@ -194,7 +196,7 @@ html[dir="rtl"] .card-title {
 
 .nav-item:hover, .nav-item.active {
   transform: translateY(-2px);
-  box-shadow: 0 0 15px rgba(73, 0, 122, 0.85);
+  box-shadow: 0 0 18px rgba(169, 41, 255, 0.85);
 }
 
 .main-container {
@@ -212,17 +214,17 @@ html[dir="rtl"] .card-title {
 }
 
 .bento-card {
-  background: var(--bg-base);
+  background: var(--card-bg);
   border: 2px solid var(--neon-purple);
   border-radius: 22px;
   padding: 20px;
-  box-shadow: 0 0 14px rgba(73, 0, 122, 0.65), inset 0 0 8px rgba(73, 0, 122, 0.2);
+  box-shadow: 0 0 16px rgba(73, 0, 122, 0.75), inset 0 0 10px rgba(73, 0, 122, 0.3);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .bento-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 0 22px rgba(73, 0, 122, 0.95), inset 0 0 10px rgba(73, 0, 122, 0.3);
+  box-shadow: 0 0 24px rgba(169, 41, 255, 0.9), inset 0 0 12px rgba(73, 0, 122, 0.45);
 }
 
 .col-12 { grid-column: span 12; }
@@ -272,11 +274,11 @@ html[dir="rtl"] .card-title {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  background: var(--bg-base);
+  background: var(--card-bg);
   border: 2px solid var(--neon-purple);
   border-radius: 22px;
   padding: 14px;
-  box-shadow: 0 0 18px rgba(73, 0, 122, 0.75);
+  box-shadow: 0 0 20px rgba(73, 0, 122, 0.85);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -304,6 +306,7 @@ html[dir="rtl"] .card-title {
 .hero-title {
   font-size: 2rem;
   color: var(--heading-purple);
+  text-shadow: 0 0 12px rgba(169, 41, 255, 0.65);
 }
 
 .battery-pill {
@@ -311,10 +314,10 @@ html[dir="rtl"] .card-title {
   align-items: center;
   gap: 10px;
   padding: 8px 18px;
-  background: var(--bg-base);
+  background: var(--card-bg);
   border: 2px solid var(--neon-purple);
   border-radius: 16px;
-  box-shadow: 0 0 12px rgba(73, 0, 122, 0.65);
+  box-shadow: 0 0 14px rgba(73, 0, 122, 0.75);
   font-size: 0.92rem;
   color: var(--text-emerald);
 }
@@ -345,7 +348,7 @@ html[dir="rtl"] .card-title {
 
 .battery-fill {
   height: 100%;
-  background: var(--text-emerald);
+  background: var(--heading-purple);
   border-radius: 2px;
   transition: width 0.4s ease;
 }
@@ -366,10 +369,10 @@ html[dir="rtl"] .card-title {
   line-height: 1.7;
   font-size: 1rem;
   padding: 14px 18px;
-  background: var(--bg-base);
+  background: var(--card-bg);
   border: 2px solid var(--neon-purple);
   border-radius: 18px;
-  box-shadow: 0 0 12px rgba(73, 0, 122, 0.55);
+  box-shadow: 0 0 14px rgba(73, 0, 122, 0.65);
 }
 
 .more-about-link {
@@ -381,7 +384,7 @@ html[dir="rtl"] .card-title {
 }
 
 .more-about-link:hover {
-  text-shadow: 0 0 10px rgba(169, 41, 255, 0.8);
+  text-shadow: 0 0 12px rgba(169, 41, 255, 0.95);
 }
 
 .countdown-box {
@@ -389,7 +392,7 @@ html[dir="rtl"] .card-title {
   padding: 14px;
   border: 1.5px solid var(--neon-purple);
   border-radius: 16px;
-  background: rgba(216, 216, 233, 0.7);
+  background: #0c0814;
   text-align: center;
 }
 
@@ -407,12 +410,12 @@ html[dir="rtl"] .card-title {
 }
 
 .countdown-cell {
-  background: var(--bg-base);
+  background: #140c24;
   border: 1.5px solid var(--neon-purple);
   border-radius: 12px;
   padding: 10px 4px;
-  box-shadow: 0 0 8px rgba(73, 0, 122, 0.45);
-  color: var(--text-emerald);
+  box-shadow: 0 0 10px rgba(73, 0, 122, 0.6);
+  color: var(--heading-purple);
   font-size: 1.2rem;
   font-weight: bold;
 }
@@ -426,10 +429,10 @@ html[dir="rtl"] .card-title {
 
 .square-card {
   aspect-ratio: 1 / 1;
-  background: var(--bg-base);
+  background: var(--card-bg);
   border: 2px solid var(--neon-purple);
   border-radius: 22px;
-  box-shadow: 0 0 14px rgba(73, 0, 122, 0.65);
+  box-shadow: 0 0 14px rgba(73, 0, 122, 0.75);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -444,13 +447,13 @@ html[dir="rtl"] .card-title {
 
 .square-card:hover {
   transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 0 22px rgba(73, 0, 122, 0.95);
+  box-shadow: 0 0 24px rgba(169, 41, 255, 0.95);
 }
 
 .neon-icon {
-  stroke: var(--neon-purple);
+  stroke: var(--heading-purple);
   fill: none;
-  filter: drop-shadow(0 0 4px rgba(73, 0, 122, 0.7));
+  filter: drop-shadow(0 0 5px rgba(169, 41, 255, 0.8));
 }
 
 .pie-layout {
@@ -465,15 +468,15 @@ html[dir="rtl"] .card-title {
   height: 190px;
   border-radius: 50%;
   border: 2px solid var(--neon-purple);
-  box-shadow: 0 0 16px rgba(73, 0, 122, 0.75);
+  box-shadow: 0 0 18px rgba(73, 0, 122, 0.85);
   background: conic-gradient(
-    #f1e05a 0% 41%,
-    #e34c26 41% 58%,
-    #3572A5 58% 71%,
-    #3178c6 71% 82.5%,
-    #4F5D95 82.5% 89.5%,
-    #563d7c 89.5% 96%,
-    #00998A 96% 100%
+    #a929ff 0% 41%,
+    #7e1bc2 41% 58%,
+    #5c1291 58% 71%,
+    #49007a 71% 82.5%,
+    #c96bff 82.5% 89.5%,
+    #8c38c9 89.5% 96%,
+    #310052 96% 100%
   );
   flex-shrink: 0;
 }
@@ -496,7 +499,7 @@ html[dir="rtl"] .card-title {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  border: 1px solid var(--neon-purple);
+  border: 1px solid var(--heading-purple);
   flex-shrink: 0;
 }
 
@@ -506,7 +509,16 @@ html[dir="rtl"] .card-title {
   object-fit: cover;
   border-radius: 18px;
   border: 2px solid var(--neon-purple);
-  background: #c5c5dc;
+  background: linear-gradient(135deg, #280045 0%, #49007A 55%, #160026 100%);
+}
+
+.profile-banner-purple {
+  width: 100%;
+  height: 190px;
+  border-radius: 18px;
+  border: 2px solid var(--neon-purple);
+  background: linear-gradient(135deg, #280045 0%, #49007A 55%, #160026 100%);
+  box-shadow: inset 0 0 24px rgba(169, 41, 255, 0.35);
 }
 
 .profile-avatar-row {
@@ -531,8 +543,8 @@ html[dir="rtl"] .card-title {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--neon-purple);
-  box-shadow: 0 0 16px rgba(73, 0, 122, 0.85);
-  background: var(--bg-base);
+  box-shadow: 0 0 18px rgba(73, 0, 122, 0.9);
+  background: #07050c;
 }
 
 .presence-dot {
@@ -542,12 +554,12 @@ html[dir="rtl"] .card-title {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 3px solid var(--bg-base);
+  border: 3px solid #07050c;
 }
 
-.presence-online { background-color: #16a34a; box-shadow: 0 0 8px #16a34a; }
+.presence-online { background-color: #a929ff; box-shadow: 0 0 10px #a929ff; }
 .presence-idle { background-color: #49007A; box-shadow: 0 0 8px #49007A; }
-.presence-offline { background-color: #71717a; }
+.presence-offline { background-color: #3f384a; }
 
 .action-btn {
   display: inline-flex;
@@ -555,10 +567,10 @@ html[dir="rtl"] .card-title {
   justify-content: center;
   gap: 8px;
   padding: 10px 16px;
-  background: var(--bg-base);
+  background: #120b20;
   border: 2px solid var(--neon-purple);
   border-radius: 14px;
-  box-shadow: 0 0 10px rgba(73, 0, 122, 0.55);
+  box-shadow: 0 0 12px rgba(73, 0, 122, 0.7);
   color: var(--heading-purple);
   text-decoration: none;
   font-size: 0.9rem;
@@ -569,7 +581,7 @@ html[dir="rtl"] .card-title {
 
 .action-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 18px rgba(73, 0, 122, 0.9);
+  box-shadow: 0 0 20px rgba(169, 41, 255, 0.95);
 }
 
 .badges-row {
@@ -586,7 +598,7 @@ html[dir="rtl"] .card-title {
   padding: 6px 12px;
   border-radius: 12px;
   border: 1.5px solid var(--neon-purple);
-  background: rgba(216, 216, 233, 0.85);
+  background: #120b20;
   font-size: 0.84rem;
   color: var(--text-emerald);
 }
@@ -604,8 +616,8 @@ html[dir="rtl"] .card-title {
   margin-top: auto;
   padding: 26px 18px;
   border-top: 2px solid var(--neon-purple);
-  box-shadow: 0 -4px 20px rgba(73, 0, 122, 0.6);
-  background: rgba(10, 10, 16, 0.88);
+  box-shadow: 0 -4px 20px rgba(73, 0, 122, 0.75);
+  background: #040308;
   text-align: center;
   display: flex;
   flex-direction: column;
