@@ -20,10 +20,14 @@ async function patchFirebase(path, payload) {
 }
 
 function formatCairoTime() {
-  return new Date().toLocaleTimeString('en-GB', {
+  return new Date().toLocaleString('en-GB', {
     timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
+    hour12: true
   });
 }
 
@@ -64,20 +68,57 @@ async function startBot() {
 
   sock.ev.on('creds.update', saveCreds);
 
-  sock.ev.on('connection.update', async ({ connection }) => {
-    if (connection === 'open') {
-      await sock.presenceSubscribe(MY_JID);
-      await patchFirebase('whatsapp', {
+  async function syncWhatsAppProfile() {
+    try {
+      let bioText = '';
+      try {
+        const statusRes = await sock.fetchStatus(MY_JID);
+        if (Array.isArray(statusRes) && statusRes[0] && statusRes[0].status) {
+          bioText = statusRes[0].status.status || statusRes[0].status || '';
+        } else if (statusRes && statusRes.status) {
+          bioText = typeof statusRes.status === 'string' ? statusRes.status : (statusRes.status.status || '');
+        }
+      } catch (e) {}
+
+      let businessDesc = '';
+      try {
+        const biz = await sock.getBusinessProfile(MY_JID);
+        if (biz && biz.description) {
+          businessDesc = biz.description;
+        }
+      } catch (e) {}
+
+      const payload = {
         status: 'online',
         lastSeen: formatCairoTime(),
+        lastSeenTs: Date.now(),
         metaVerified: false,
         metaOne: false,
         metaSafety: true
-      });
+      };
+      if (bioText) payload.shortBio = String(bioText);
+      if (businessDesc || bioText) payload.description = String(businessDesc || bioText);
+
+      await patchFirebase('whatsapp', payload);
+    } catch (e) {}
+  }
+
+  sock.ev.on('connection.update', async ({ connection }) => {
+    if (connection === 'open') {
+      await sock.presenceSubscribe(MY_JID);
+      await sock.sendPresenceUpdate('available');
+      await syncWhatsAppProfile();
+      setInterval(async () => {
+        try {
+          await sock.presenceSubscribe(MY_JID);
+          await syncWhatsAppProfile();
+        } catch (e) {}
+      }, 60000);
     } else if (connection === 'close') {
       await patchFirebase('whatsapp', {
         status: phoneOnline ? 'idle' : 'offline',
-        lastSeen: formatCairoTime()
+        lastSeen: formatCairoTime(),
+        lastSeenTs: Date.now()
       });
       setTimeout(startBot, 5000);
     }
@@ -89,7 +130,8 @@ async function startBot() {
       const isAvailable = p === 'available' || p === 'composing' || p === 'recording';
       await patchFirebase('whatsapp', {
         status: isAvailable ? 'online' : (phoneOnline ? 'idle' : 'offline'),
-        lastSeen: formatCairoTime()
+        lastSeen: formatCairoTime(),
+        lastSeenTs: Date.now()
       });
     }
   });
