@@ -95,7 +95,18 @@ async function startBot() {
   });
 }
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+const PORT = process.env.SERVER_PORT || process.env.PORT || 5988;
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log('SERVER RUNNING ON PORT:', PORT);
   startBot();
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    const fallbackPort = Math.floor(10000 + Math.random() * 40000);
+    app.listen(fallbackPort, '0.0.0.0', () => {
+      console.log('SERVER RUNNING ON PORT:', fallbackPort);
+      startBot();
+    });
+  }
 });
