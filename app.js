@@ -1,138 +1,481 @@
-import { initializeApp } from "https://gstatic.com";
-import { getDatabase, ref, set, get, onValue } from "https://gstatic.com";
+const FIREBASE_DB_URL = 'https://zenon90-ebeb1-default-rtdb.firebaseio.com';
+const DISCORD_USER_ID = '1566450003562598551';
 
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "https://firebaseapp.com",
-  databaseURL: "https://firebaseio.com",
-  projectId: "zenon-84f1b"
+const ICONS = {
+  menu: '<svg class="neon-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+  close: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  home: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  about: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>',
+  coding: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  works: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  blog: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>',
+  discord: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="4"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg>',
+  whatsapp: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+  lang: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  contact: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  follow: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
+  heart: '<svg class="pulse-heart" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+  bolt: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#A929FF"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  shield: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l8 4v6c0 5.5-3.8 10-8 11-4.2-1-8-5.5-8-11V6l8-4z"/><polyline points="9 12 11 14 15 10"/></svg>'
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const DOMAIN = "zmail.is-a.dev";
-let authMode = "register";
-
-window.switchMode = (mode) => {
-  authMode = mode;
-  document.getElementById("tabRegister").classList.toggle("active", mode === "register");
-  document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-  document.getElementById("submitAuthBtn").textContent =
-    mode === "register" ? "إنشاء البريد وحمايته" : "فتح صندوق الوارد";
+const TRANSLATIONS = {
+  en: {
+    nav_home: 'Home',
+    nav_about: 'About',
+    nav_coding: 'Coding',
+    nav_works: 'Works',
+    nav_blog: 'Blog',
+    nav_discord: 'Discord',
+    nav_whatsapp: 'WhatsApp',
+    nav_lang: 'Language (العربية)',
+    nav_contact: 'Talk to me',
+    nav_follow: 'Follow me',
+    hero_avatar_caption: 'Current Avatar',
+    hero_logo_caption: 'Brand Logo',
+    hero_bio: 'Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.',
+    hero_more_about: 'More about me',
+    battery_updating: 'Updating ...',
+    about_intro: 'Hello, I am Fares Khalil El-Sharaby, known as Zenon, a 17-year-old Egyptian software developer.',
+    about_hobbies_title: 'My Hobbies',
+    about_hobbies_1: 'Reading.',
+    about_hobbies_2: 'Programming.',
+    about_hobbies_3: 'Video games.',
+    about_age_title: 'Age',
+    about_age_val: '17 years old',
+    about_birth_val: '14/02/2010',
+    about_countdown_label: 'Time remaining until my next birthday',
+    about_study_title: 'Education',
+    about_study_1: 'I study at the General Secondary School in El-Hawamdeyya, Giza Governorate.',
+    about_study_2: 'Second year of secondary school, Engineering and Computer Science track.',
+    about_study_3: 'I love Chemistry, Physics, Biology, Programming, and Arabic Grammar.',
+    about_goals_title: 'Current Goals',
+    about_goals_1: 'Entering the Faculty of Engineering at Cairo University, Mechatronics program.',
+    about_goals_2: 'Winning first place in the 2027 Egyptian competitions.',
+    about_goals_3: 'Developing the Bytox programming language for bots.',
+    coding_usage: 'My Usage',
+    coding_other: '4% Other languages',
+    coding_learned: 'Languages I Learned',
+    coding_learning: 'Languages I Am Learning',
+    coding_own: 'My Own Languages',
+    coding_own_empty: 'Not available yet',
+    coding_frameworks: 'Frameworks',
+    coding_backend: 'Backend & Data',
+    coding_ai: 'Artificial Intelligence',
+    coding_tools: 'Tools',
+    contact_title: 'Talk to me',
+    follow_title: 'Follow me',
+    blog_title: 'Blog',
+    blog_read_more: 'Read full post',
+    discord_title: 'Discord Profile',
+    discord_chat_btn: 'Chat',
+    discord_online: 'Online now',
+    discord_idle: 'Last seen (Online)',
+    discord_offline: 'Last seen (Offline)',
+    discord_badges: 'Badges & Subscription',
+    discord_bio_title: 'About Me',
+    whatsapp_title: 'WhatsApp Profile',
+    whatsapp_chat_btn: 'Chat',
+    whatsapp_add_btn: 'Add Contact',
+    whatsapp_catalog_btn: 'View Catalog',
+    whatsapp_badges: 'Verification & Protection',
+    whatsapp_bio_title: 'Bio'
+  },
+  ar: {
+    nav_home: 'الرئيسية',
+    nav_about: 'عني',
+    nav_coding: 'البرمجة',
+    nav_works: 'الأعمال',
+    nav_blog: 'المدونة',
+    nav_discord: 'ديسكورد',
+    nav_whatsapp: 'واتساب',
+    nav_lang: 'اللغة (English)',
+    nav_contact: 'تواصل',
+    nav_follow: 'تابعني',
+    hero_avatar_caption: 'الصورة الرمزية الحالية',
+    hero_logo_caption: 'شعار العلامة التجارية',
+    hero_bio: 'مطور برامج ، 17 سنة ، مصري ، متعلم 20 لغة برمجه ، مسلم .',
+    hero_more_about: 'للمزيد عني',
+    battery_updating: 'جاري التحديث ...',
+    about_intro: 'مرحباً ، أنا فارس خليل الشرابي ، ملقب ب زينون ، مطور برامج يبلغ من العمر 17 عاماً ، مصري .',
+    about_hobbies_title: 'هواياتي',
+    about_hobbies_1: 'القراءة .',
+    about_hobbies_2: 'البرمجة .',
+    about_hobbies_3: 'العاب الفيديو .',
+    about_age_title: 'العمر',
+    about_age_val: '17 عام',
+    about_birth_val: '14/02/2010',
+    about_countdown_label: 'الباقي على يوم ميلادي',
+    about_study_title: 'الدراسة',
+    about_study_1: 'أدرس في المدرسة الثانوية العامة بمدينة الحوامدية ، محافظة الجيزة .',
+    about_study_2: 'الصف الثاني الثانوي ، مسار هندسة و علوم الحاسب .',
+    about_study_3: 'أحب الكيمياء ، الفيزياء ، الأحياء ، البرمجه ، النحو العربي .',
+    about_goals_title: 'أهدافي الحالية',
+    about_goals_1: 'دخول كلية الهندسة بجامعة القاهرة برنامج ميكاترونكس .',
+    about_goals_2: 'الفوز في المنافسات المصرية لعام 2027 بالمركز الاول .',
+    about_goals_3: 'تطوير لغة Bytox للبوتات .',
+    coding_usage: 'استخدامي',
+    coding_other: '4% لغات اخرى',
+    coding_learned: 'لغات تعلمتها',
+    coding_learning: 'لغات اتعلمها',
+    coding_own: 'لغاتي',
+    coding_own_empty: 'غير متوفرة بعد',
+    coding_frameworks: 'الأطر',
+    coding_backend: 'الواجهات الخلفية و البيانات',
+    coding_ai: 'الذكاء الاصطناعي',
+    coding_tools: 'الادوات',
+    contact_title: 'تواصل معي',
+    follow_title: 'تابعني',
+    blog_title: 'المدونة',
+    blog_read_more: 'قراءة التدوينة كاملة',
+    discord_title: 'ملفي الشخصي على ديسكورد',
+    discord_chat_btn: 'محادثة',
+    discord_online: 'متصل الآن',
+    discord_idle: 'اخر ظهور (متصل بالانترنت)',
+    discord_offline: 'اخر ظهور (غير متصل بالانترنت)',
+    discord_badges: 'الشارات ونوع الاشتراك',
+    discord_bio_title: 'الوصف',
+    whatsapp_title: 'ملفي الشخصي على واتساب',
+    whatsapp_chat_btn: 'محادثة',
+    whatsapp_add_btn: 'اضافة جهة اتصال',
+    whatsapp_catalog_btn: 'عرض الكتالوج',
+    whatsapp_badges: 'الشارات والحماية',
+    whatsapp_bio_title: 'النبذة التعريفية'
+  }
 };
 
-window.togglePassword = () => {
-  const passInput = document.getElementById("passwordInput");
-  passInput.type = passInput.type === "password" ? "text" : "password";
-};
-
-async function hashPassword(password) {
-  const msgBuffer = new TextEncoder().encode(password);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+function getBasePath() {
+  const depth = document.body.getAttribute('data-depth') || '0';
+  return depth === '1' ? '..' : '.';
 }
 
-window.handleAuth = async () => {
-  const rawName = document.getElementById("usernameInput").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
-  const password = document.getElementById("passwordInput").value;
+function getCurrentLang() {
+  return localStorage.getItem('zenon_lang') || 'en';
+}
 
-  if (!rawName || rawName.length < 3) {
-    alert("يرجى إدخال اسم مستخدم بالإنجليزية (3 أحرف على الأقل).");
-    return;
-  }
-  if (!password || password.length < 6) {
-    alert("يرجى إدخال كلمة مرور (6 أحرف أو أرقام على الأقل).");
-    return;
-  }
-
-  const safeKey = rawName.replace(/\./g, "_");
-  const fullEmail = `${rawName}@${DOMAIN}`;
-  const passHash = await hashPassword(password);
-  const userRef = ref(db, `zmail_users/${safeKey}`);
-  const snapshot = await get(userRef);
-
-  if (authMode === "register") {
-    if (snapshot.exists()) {
-      alert("هذا البريد محجوز بالفعل! اختر اسماً آخر أو سجّل الدخول.");
-      return;
+function applyLanguage(lang) {
+  localStorage.setItem('zenon_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) {
+      el.textContent = dict[key];
     }
-    await set(userRef, {
-      email: fullEmail,
-      passHash: passHash,
-      createdAt: Date.now()
-    });
-    await set(ref(db, `zmail_inboxes/${safeKey}/welcome`), {
-      from: "system@zmail.is-a.dev",
-      subject: "مرحباً بك في Z-Mail",
-      body: `تم تفعيل بريدك ${fullEmail} بنجاح. جميع رسائلك الواردة ستظهر هنا تلقائياً.`,
-      time: Date.now()
-    });
-  } else {
-    if (!snapshot.exists() || snapshot.val().passHash !== passHash) {
-      alert("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-      return;
+  });
+  translateDynamicNodes(lang);
+}
+
+async function autoTranslateText(text, targetLang) {
+  if (!text || !text.trim()) return text;
+  const cacheKey = `tr_${targetLang}_${btoa(unescape(encodeURIComponent(text.slice(0, 80))))}`;
+  const cached = localStorage.getItem(cacheKey);
+  if (cached) return cached;
+  try {
+    const sl = targetLang === 'en' ? 'ar' : 'en';
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const translated = data[0].map((part) => part[0]).join('');
+    localStorage.setItem(cacheKey, translated);
+    return translated;
+  } catch (e) {
+    return text;
+  }
+}
+
+async function translateDynamicNodes(lang) {
+  const nodes = document.querySelectorAll('[data-auto-translate]');
+  for (const node of nodes) {
+    const original = node.getAttribute('data-original-text') || node.textContent.trim();
+    node.setAttribute('data-original-text', original);
+    const isArabic = /[؀-ۿ]/.test(original);
+    if ((lang === 'en' && isArabic) || (lang === 'ar' && !isArabic)) {
+      node.textContent = await autoTranslateText(original, lang);
+    } else {
+      node.textContent = original;
     }
   }
+}
 
-  localStorage.setItem("zmail_user_key", safeKey);
-  localStorage.setItem("zmail_current", fullEmail);
-  listenToInbox(safeKey, fullEmail);
-};
-
-function listenToInbox(safeKey, fullEmail) {
-  document.getElementById("generatedAddress").textContent = fullEmail;
-  document.getElementById("activeEmailBox").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-
-  const inboxRef = ref(db, `zmail_inboxes/${safeKey}`);
-  onValue(inboxRef, (snap) => {
-    const list = document.getElementById("messagesList");
-    if (!snap.exists()) {
-      list.innerHTML = `<div class="empty-state"><p>صندوق الوارد فارغ حالياً.</p></div>`;
-      return;
-    }
-
-    const msgs = Object.values(snap.val()).sort((a, b) => (b.time || 0) - (a.time || 0));
-    list.innerHTML = msgs.map((m) => `
-      <div class="msg-item">
-        <div class="msg-top">
-          <strong>${m.from || "مرسل غير معروف"}</strong>
-          <span>${new Date(m.time || Date.now()).toLocaleTimeString("ar-EG")}</span>
-        </div>
-        <div style="font-weight:700; margin-bottom:4px; color:#fff;">${m.subject || "(بدون عنوان)"}</div>
-        <p style="color:#d8b4fe; font-size:0.92rem; white-space:pre-wrap;">${m.body || ""}</p>
+function renderShell() {
+  const base = getBasePath();
+  const headerHTML = `
+    <header class="topbar">
+      <a class="topbar-logo-link" href="https://zenon90.github.io">
+        <img class="topbar-logo" src="${base}/logo.png" alt="zenon">
+      </a>
+      <div class="topbar-name">zenon</div>
+      <button class="sidebar-toggle" id="openSidebarBtn" type="button" aria-label="Menu">
+        ${ICONS.menu}
+      </button>
+    </header>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebarDrawer">
+      <div class="sidebar-header">
+        <span class="topbar-name" style="font-size:1.1rem;">zenon</span>
+        <button class="sidebar-close" id="closeSidebarBtn" type="button" aria-label="Close">
+          ${ICONS.close}
+        </button>
       </div>
-    `).join("");
+      <a class="nav-item" href="${base}/">${ICONS.home}<span data-i18n="nav_home">Home</span></a>
+      <a class="nav-item" href="${base}/about">${ICONS.about}<span data-i18n="nav_about">About</span></a>
+      <a class="nav-item" href="${base}/coding">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
+      <a class="nav-item" href="https://zenon90.github.io/works">${ICONS.works}<span data-i18n="nav_works">Works</span></a>
+      <a class="nav-item" href="${base}/blog">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
+      <a class="nav-item" href="${base}/discord">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
+      <a class="nav-item" href="${base}/whatsapp">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
+      <button class="nav-item" id="langSwitchBtn" type="button">${ICONS.lang}<span data-i18n="nav_lang">Language</span></button>
+      <a class="nav-item" href="${base}/contact">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
+      <a class="nav-item" href="${base}/follow">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
+    </aside>
+  `;
+
+  const footerHTML = `
+    <footer class="site-footer">
+      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no.ai">
+        <span>made fully by hand with zero AI-generated code</span>
+        ${ICONS.heart}
+      </a>
+      <div class="footer-brand">
+        <img src="${base}/logo.png" alt="Zenon">
+        <span>zenon90.github.io</span>
+      </div>
+      <div>zenon 90 © 2026 - 2027</div>
+    </footer>
+  `;
+
+  document.body.insertAdjacentHTML('afterbegin', headerHTML);
+  document.body.insertAdjacentHTML('beforeend', footerHTML);
+
+  const openBtn = document.getElementById('openSidebarBtn');
+  const closeBtn = document.getElementById('closeSidebarBtn');
+  const overlay = document.getElementById('sidebarOverlay');
+  const drawer = document.getElementById('sidebarDrawer');
+
+  const toggleDrawer = (state) => {
+    drawer.classList.toggle('open', state);
+    overlay.classList.toggle('active', state);
+  };
+
+  openBtn.addEventListener('click', () => toggleDrawer(true));
+  closeBtn.addEventListener('click', () => toggleDrawer(false));
+  overlay.addEventListener('click', () => toggleDrawer(false));
+
+  document.getElementById('langSwitchBtn').addEventListener('click', () => {
+    const nextLang = getCurrentLang() === 'en' ? 'ar' : 'en';
+    applyLanguage(nextLang);
+    toggleDrawer(false);
   });
 }
 
-window.logoutEmail = () => {
-  localStorage.removeItem("zmail_user_key");
-  localStorage.removeItem("zmail_current");
-  document.getElementById("activeEmailBox").classList.add("hidden");
-  document.getElementById("logoutBtn").classList.add("hidden");
-  document.getElementById("messagesList").innerHTML = `<div class="empty-state"><p>تم تسجيل الخروج.</p></div>`;
-};
+function initHomeFeatures() {
+  const flipInner = document.getElementById('heroFlipInner');
+  if (flipInner) {
+    setInterval(() => {
+      flipInner.classList.toggle('flipped');
+    }, 5000);
+  }
 
-window.copyEmail = () => {
-  navigator.clipboard.writeText(document.getElementById("generatedAddress").textContent);
-  alert("تم نسخ البريد الإلكتروني بنجاح!");
-};
+  const batteryText = document.getElementById('batteryText');
+  const batteryFill = document.getElementById('batteryFill');
+  const batteryBolt = document.getElementById('batteryBolt');
+  if (!batteryText) return;
 
-window.refreshInbox = () => {
-  const key = localStorage.getItem("zmail_user_key");
-  const email = localStorage.getItem("zmail_current");
-  if (key && email) listenToInbox(key, email);
-};
+  async function refreshBattery() {
+    if (!navigator.onLine) {
+      batteryText.textContent = TRANSLATIONS[getCurrentLang()].battery_updating;
+      batteryFill.style.width = '0%';
+      batteryBolt.classList.remove('visible');
+      return;
+    }
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/device.json`);
+      const data = await res.json();
+      const onlineThreshold = 180000;
+      const isRecent = data && data.updatedAt && (Date.now() - data.updatedAt < onlineThreshold);
+      if (!data || typeof data.level !== 'number' || !isRecent) {
+        batteryText.textContent = TRANSLATIONS[getCurrentLang()].battery_updating;
+        batteryFill.style.width = '0%';
+        batteryBolt.classList.remove('visible');
+        return;
+      }
+      const level = Math.max(0, Math.min(100, data.level));
+      batteryText.textContent = `${level}%`;
+      batteryFill.style.width = `${level}%`;
+      batteryBolt.classList.toggle('visible', Boolean(data.charging));
+    } catch (e) {
+      batteryText.textContent = TRANSLATIONS[getCurrentLang()].battery_updating;
+    }
+  }
 
-window.scrollToSection = (id) => {
-  document.getElementById(id).scrollIntoView({ behavior: "smooth" });
-};
+  refreshBattery();
+  setInterval(refreshBattery, 15000);
+}
 
-window.onload = () => {
-  const key = localStorage.getItem("zmail_user_key");
-  const email = localStorage.getItem("zmail_current");
-  if (key && email) listenToInbox(key, email);
-};
+function initBirthdayCountdown() {
+  const dEl = document.getElementById('cdDays');
+  const hEl = document.getElementById('cdHours');
+  const mEl = document.getElementById('cdMinutes');
+  const sEl = document.getElementById('cdSeconds');
+  if (!dEl) return;
+
+  function updateCountdown() {
+    const now = new Date();
+    let targetYear = now.getFullYear();
+    let nextBirthday = new Date(targetYear, 1, 14, 0, 0, 0);
+    if (now >= nextBirthday) {
+      nextBirthday = new Date(targetYear + 1, 1, 14, 0, 0, 0);
+    }
+    const diff = nextBirthday - now;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    dEl.textContent = String(days).padStart(2, '0');
+    hEl.textContent = String(hours).padStart(2, '0');
+    mEl.textContent = String(minutes).padStart(2, '0');
+    sEl.textContent = String(seconds).padStart(2, '0');
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+
+async function initDiscordPage() {
+  const container = document.getElementById('discordProfileRoot');
+  if (!container) return;
+
+  try {
+    const [lanyardRes, fbRes] = await Promise.all([
+      fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`),
+      fetch(`${FIREBASE_DB_URL}/discord.json`)
+    ]);
+    const lanyardData = await lanyardRes.json();
+    const fbData = (await fbRes.json()) || {};
+    const d = lanyardData.data || {};
+    const user = d.discord_user || {};
+
+    const avatarUrl = user.avatar
+      ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
+      : '../profile.png';
+    const bannerUrl = fbData.banner || '../back.png';
+
+    let statusClass = 'presence-offline';
+    let statusKey = 'discord_offline';
+    if (d.discord_status === 'online' || d.discord_status === 'dnd') {
+      statusClass = 'presence-online';
+      statusKey = 'discord_online';
+    } else if (d.discord_status === 'idle') {
+      statusClass = 'presence-idle';
+      statusKey = 'discord_idle';
+    }
+
+    const lastSeenText = fbData.lastSeen ? ` - ${fbData.lastSeen}` : '';
+    const customStatus = (d.activities || []).find((a) => a.type === 4);
+    const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
+    const fullDesc = fbData.description || '';
+    const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
+
+    document.getElementById('dcBanner').src = bannerUrl;
+    document.getElementById('dcAvatar').src = avatarUrl;
+    document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
+    document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
+    document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
+    document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
+    document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
+    document.getElementById('dcShortBio').textContent = shortBio;
+    document.getElementById('dcDescription').textContent = fullDesc;
+
+    const badgesWrap = document.getElementById('dcBadgesList');
+    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
+    applyLanguage(getCurrentLang());
+  } catch (e) {
+    document.getElementById('dcDisplayName').textContent = 'zenon';
+  }
+}
+
+async function initWhatsAppPage() {
+  const container = document.getElementById('whatsappProfileRoot');
+  if (!container) return;
+
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/whatsapp.json`);
+    const data = (await res.json()) || {};
+
+    let statusClass = 'presence-offline';
+    let statusKey = 'discord_offline';
+    if (data.status === 'online') {
+      statusClass = 'presence-online';
+      statusKey = 'discord_online';
+    } else if (data.status === 'idle') {
+      statusClass = 'presence-idle';
+      statusKey = 'discord_idle';
+    }
+
+    const lastSeenText = data.lastSeen ? ` - ${data.lastSeen}` : '';
+    document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
+    document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
+    document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
+    document.getElementById('waShortBio').textContent = data.shortBio || '';
+    document.getElementById('waDescription').textContent = data.description || '';
+
+    const badges = [];
+    if (data.metaVerified) badges.push('Meta Verified');
+    if (data.metaOne) badges.push('Meta One');
+    if (data.metaSafety) badges.push('Meta Safety');
+
+    const badgesWrap = document.getElementById('waBadgesList');
+    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
+    applyLanguage(getCurrentLang());
+  } catch (e) {
+    document.getElementById('waStatusLabel').setAttribute('data-i18n', 'discord_offline');
+  }
+}
+
+async function initBlogListPage() {
+  const grid = document.getElementById('blogCardsGrid');
+  if (!grid) return;
+
+  let index = 1;
+  while (index <= 50) {
+    const fileUrl = `./blog${index}.html`;
+    try {
+      const res = await fetch(fileUrl);
+      if (!res.ok) break;
+      const htmlText = await res.text();
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const titleEl = doc.querySelector('.blog-post-title');
+      const bodyEl = doc.querySelector('.blog-post-body');
+      if (!titleEl || !bodyEl) break;
+
+      const card = document.createElement('a');
+      card.href = `./blog${index}`;
+      card.className = 'bento-card col-6';
+      card.style.textDecoration = 'none';
+      card.innerHTML = `
+        <h3 class="card-title" data-auto-translate>${titleEl.textContent.trim()}</h3>
+        <p class="blog-excerpt" data-auto-translate>${bodyEl.textContent.trim()}</p>
+      `;
+      grid.appendChild(card);
+      index++;
+    } catch (e) {
+      break;
+    }
+  }
+  applyLanguage(getCurrentLang());
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderShell();
+  const boltSlot = document.getElementById('batteryBolt');
+  if (boltSlot) boltSlot.innerHTML = ICONS.bolt;
+  applyLanguage(getCurrentLang());
+  initHomeFeatures();
+  initBirthdayCountdown();
+  initDiscordPage();
+  initWhatsAppPage();
+  initBlogListPage();
+});
