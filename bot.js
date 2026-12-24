@@ -14,6 +14,7 @@ app.use(express.json());
 let activeSock = null;
 let isWaConnected = false;
 let lastPresenceState = 'offline';
+let lastActiveTs = 0;
 let lastDiscordState = '';
 
 async function patchFirebase(path, payload) {
@@ -179,11 +180,14 @@ async function startBot() {
       isWaConnected = true;
       console.log('WHATSAPP CONNECTED');
       try {
+        await sock.sendPresenceUpdate('unavailable');
         await sock.presenceSubscribe(MY_JID);
       } catch (e) {}
 
-      lastPresenceState = 'online';
-      await syncWhatsAppProfile(sock, 'online', true);
+      const phoneNet = await isPhoneOnline();
+      const initialStatus = phoneNet ? 'idle' : 'offline';
+      lastPresenceState = initialStatus;
+      await syncWhatsAppProfile(sock, initialStatus, false);
     } else if (connection === 'close') {
       isWaConnected = false;
       const code = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output
@@ -213,6 +217,21 @@ async function startBot() {
     }
   });
 
+  sock.ev.on('messages.upsert', async ({ messages }) => {
+    if (!Array.isArray(messages)) return;
+    for (const msg of messages) {
+      if (msg && msg.key && msg.key.fromMe && msg.key.id) {
+        lastActiveTs = Date.now();
+        lastPresenceState = 'online';
+        await patchFirebase('whatsapp', {
+          status: 'online',
+          lastSeen: formatCairoDateTime(),
+          lastSeenTs: Date.now()
+        });
+      }
+    }
+  });
+
   sock.ev.on('presence.update', async (update) => {
     if (update.id === MY_JID && update.presences && update.presences[MY_JID]) {
       const p = update.presences[MY_JID].lastKnownPresence;
@@ -220,8 +239,10 @@ async function startBot() {
       let nextStatus = 'offline';
 
       if (isAvailable) {
+        lastActiveTs = Date.now();
         nextStatus = 'online';
       } else {
+        lastActiveTs = 0;
         const phoneNet = await isPhoneOnline();
         nextStatus = phoneNet ? 'idle' : 'offline';
       }
@@ -244,9 +265,17 @@ async function startBot() {
 setInterval(async () => {
   if (isWaConnected && activeSock) {
     try {
+      await activeSock.sendPresenceUpdate('unavailable');
       await activeSock.presenceSubscribe(MY_JID);
     } catch (e) {}
-    await syncWhatsAppProfile(activeSock, lastPresenceState, lastPresenceState === 'online');
+
+    if (lastPresenceState === 'online' && (Date.now() - lastActiveTs > 45000)) {
+      const phoneNet = await isPhoneOnline();
+      lastPresenceState = phoneNet ? 'idle' : 'offline';
+      await syncWhatsAppProfile(activeSock, lastPresenceState, true);
+    } else {
+      await syncWhatsAppProfile(activeSock, lastPresenceState, lastPresenceState === 'online');
+    }
   } else {
     const phoneNet = await isPhoneOnline();
     const computed = phoneNet ? 'idle' : 'offline';
@@ -255,7 +284,7 @@ setInterval(async () => {
     await syncWhatsAppProfile(null, computed, shouldStamp);
   }
   await syncDiscordPresence();
-}, 45000);
+}, 25000);
 
 function startServer(port) {
   const server = app.listen(port, () => {
