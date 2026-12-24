@@ -15,7 +15,7 @@ const ICONS = {
   contact: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
   follow: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
   heart: '<svg class="pulse-heart" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
-  bolt: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#ffffff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  bolt: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#d580ff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
   shield: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l8 4v6c0 5.5-3.8 10-8 11-4.2-1-8-5.5-8-11V6l8-4z"/><polyline points="9 12 11 14 15 10"/></svg>'
 };
 
@@ -149,11 +149,7 @@ function getBasePath() {
   return depth === '1' ? '..' : '.';
 }
 
-function getCurrentLang() {
-  return localStorage.getItem('zenon_lang') || 'en';
-}
-
-function applyFavicon() {
+function ensureFavicon() {
   const base = getBasePath();
   let link = document.querySelector("link[rel*='icon']");
   if (!link) {
@@ -165,20 +161,8 @@ function applyFavicon() {
   link.href = `${base}/logo.png`;
 }
 
-function formatTimestamp(ts) {
-  if (!ts) return '';
-  const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return String(ts);
-  const lang = getCurrentLang();
-  return d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', {
-    timeZone: 'Africa/Cairo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  });
+function getCurrentLang() {
+  return localStorage.getItem('zenon_lang') || 'en';
 }
 
 function applyLanguage(lang) {
@@ -218,7 +202,7 @@ async function translateDynamicNodes(lang) {
   for (const node of nodes) {
     const original = node.getAttribute('data-original-text') || node.textContent.trim();
     node.setAttribute('data-original-text', original);
-    const isArabic = /[؀-ۿ]/.test(original);
+    const isArabic = /[\u0600-\u06FF]/.test(original);
     if ((lang === 'en' && isArabic) || (lang === 'ar' && !isArabic)) {
       node.textContent = await autoTranslateText(original, lang);
     } else {
@@ -227,42 +211,111 @@ async function translateDynamicNodes(lang) {
   }
 }
 
+function formatExactLastSeen(ts, fallbackStr, lang) {
+  if (!ts && !fallbackStr) return '';
+  if (ts) {
+    const d = new Date(Number(ts));
+    if (!isNaN(d.getTime())) {
+      const locale = lang === 'ar' ? 'ar-EG' : 'en-GB';
+      return ' : ' + d.toLocaleString(locale, {
+        timeZone: 'Africa/Cairo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+  }
+  return fallbackStr ? ` : ${fallbackStr}` : '';
+}
+
+function subscribeFirebaseStream(path, onUpdate) {
+  let state = {};
+  const applyPatch = (patchPath, data) => {
+    if (!patchPath || patchPath === '/') {
+      state = (data && typeof data === 'object') ? data : {};
+    } else {
+      const keys = patchPath.replace(/^\//, '').split('/');
+      let curr = state;
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') {
+          curr[keys[i]] = {};
+        }
+        curr = curr[keys[i]];
+      }
+      const lastKey = keys[keys.length - 1];
+      if (data === null) {
+        delete curr[lastKey];
+      } else if (typeof data === 'object' && !Array.isArray(data) && curr[lastKey] && typeof curr[lastKey] === 'object') {
+        curr[lastKey] = { ...curr[lastKey], ...data };
+      } else {
+        curr[lastKey] = data;
+      }
+    }
+    onUpdate({ ...state });
+  };
+
+  if (typeof EventSource !== 'undefined') {
+    const es = new EventSource(`${FIREBASE_DB_URL}/${path}.json`);
+    const handleEvent = (e) => {
+      try {
+        const parsed = JSON.parse(e.data);
+        if (parsed) {
+          applyPatch(parsed.path, parsed.data);
+        }
+      } catch (err) {}
+    };
+    es.addEventListener('put', handleEvent);
+    es.addEventListener('patch', handleEvent);
+    return () => es.close();
+  }
+
+  const poll = async () => {
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+      const data = await res.json();
+      if (data) onUpdate(data);
+    } catch (e) {}
+  };
+  poll();
+  const id = setInterval(poll, 3000);
+  return () => clearInterval(id);
+}
+
 function renderShell() {
   const base = getBasePath();
   const headerHTML = `
     <header class="topbar">
       <a class="topbar-logo-link" href="https://zenon90.github.io">
-        <img class="topbar-logo" src="${base}/logo.png" alt="zenon">
+        <img class="topbar-logo" src="${base}/logo.png" alt="Zenon Logo">
       </a>
-      <div class="topbar-name">zenon</div>
-      <button class="sidebar-toggle" id="openSidebarBtn" type="button" aria-label="Menu">
-        ${ICONS.menu}
-      </button>
+      <span class="topbar-name">zenon</span>
+      <button class="sidebar-toggle" id="openSidebarBtn" aria-label="Menu">${ICONS.menu}</button>
     </header>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <aside class="sidebar" id="sidebarDrawer">
       <div class="sidebar-header">
-        <span class="topbar-name" style="font-size:1.1rem;">zenon</span>
-        <button class="sidebar-close" id="closeSidebarBtn" type="button" aria-label="Close">
-          ${ICONS.close}
-        </button>
+        <span class="topbar-name">zenon</span>
+        <button class="sidebar-close" id="closeSidebarBtn" aria-label="Close">${ICONS.close}</button>
       </div>
       <a class="nav-item" href="${base}/">${ICONS.home}<span data-i18n="nav_home">Home</span></a>
-      <a class="nav-item" href="${base}/about">${ICONS.about}<span data-i18n="nav_about">About</span></a>
-      <a class="nav-item" href="${base}/coding">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
+      <a class="nav-item" href="${base}/about/">${ICONS.about}<span data-i18n="nav_about">About</span></a>
+      <a class="nav-item" href="${base}/coding/">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
       <a class="nav-item" href="https://zenon90.github.io/works">${ICONS.works}<span data-i18n="nav_works">Works</span></a>
-      <a class="nav-item" href="${base}/blog">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
-      <a class="nav-item" href="${base}/discord">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
-      <a class="nav-item" href="${base}/whatsapp">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
+      <a class="nav-item" href="${base}/blog/">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
+      <a class="nav-item" href="${base}/discord/">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
+      <a class="nav-item" href="${base}/whatsapp/">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
       <button class="nav-item" id="langSwitchBtn" type="button">${ICONS.lang}<span data-i18n="nav_lang">Language</span></button>
-      <a class="nav-item" href="${base}/contact">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
-      <a class="nav-item" href="${base}/follow">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
+      <a class="nav-item" href="${base}/contact/">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
+      <a class="nav-item" href="${base}/follow/">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
     </aside>
   `;
 
   const footerHTML = `
     <footer class="site-footer">
-      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no-ai">
+      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no.ai">
         <span>made fully by hand with zero AI-generated code</span>
         ${ICONS.heart}
       </a>
@@ -311,35 +364,35 @@ function initHomeFeatures() {
   const batteryBolt = document.getElementById('batteryBolt');
   if (!batteryText) return;
 
-  async function refreshBattery() {
+  let latestDevice = null;
+
+  const renderBattery = () => {
     if (!navigator.onLine) {
       batteryText.textContent = TRANSLATIONS[getCurrentLang()].battery_updating;
       batteryFill.style.width = '0%';
       batteryBolt.classList.remove('visible');
       return;
     }
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/device.json`);
-      const data = await res.json();
-      const onlineThreshold = 180000;
-      const isRecent = data && data.updatedAt && (Date.now() - data.updatedAt < onlineThreshold);
-      if (!data || typeof data.level !== 'number' || !isRecent) {
-        batteryText.textContent = TRANSLATIONS[getCurrentLang()].battery_updating;
-        batteryFill.style.width = '0%';
-        batteryBolt.classList.remove('visible');
-        return;
-      }
-      const level = Math.max(0, Math.min(100, data.level));
-      batteryText.textContent = `${level}%`;
-      batteryFill.style.width = `${level}%`;
-      batteryBolt.classList.toggle('visible', Boolean(data.charging));
-    } catch (e) {
+    const onlineThreshold = 180000;
+    const isRecent = latestDevice && latestDevice.updatedAt && (Date.now() - Number(latestDevice.updatedAt) < onlineThreshold);
+    if (!latestDevice || typeof latestDevice.level !== 'number' || !isRecent) {
       batteryText.textContent = TRANSLATIONS[getCurrentLang()].battery_updating;
+      batteryFill.style.width = '0%';
+      batteryBolt.classList.remove('visible');
+      return;
     }
-  }
+    const level = Math.max(0, Math.min(100, latestDevice.level));
+    batteryText.textContent = `${level}%`;
+    batteryFill.style.width = `${level}%`;
+    batteryBolt.classList.toggle('visible', Boolean(latestDevice.charging));
+  };
 
-  refreshBattery();
-  setInterval(refreshBattery, 15000);
+  subscribeFirebaseStream('device', (data) => {
+    latestDevice = data;
+    renderBattery();
+  });
+
+  setInterval(renderBattery, 15000);
 }
 
 function initBirthdayCountdown() {
@@ -372,119 +425,124 @@ function initBirthdayCountdown() {
   setInterval(updateCountdown, 1000);
 }
 
-async function initDiscordPage() {
+function initDiscordPage() {
   const container = document.getElementById('discordProfileRoot');
   if (!container) return;
 
-  async function refreshDiscord() {
-    try {
-      const [lanyardRes, fbRes] = await Promise.all([
-        fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`),
-        fetch(`${FIREBASE_DB_URL}/discord.json`)
-      ]);
-      const lanyardData = await lanyardRes.json();
-      const fbData = (await fbRes.json()) || {};
-      const d = lanyardData.data || {};
-      const user = d.discord_user || {};
+  let fbData = {};
+  let latestLanyard = {};
 
-      const avatarUrl = user.avatar
-        ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
-        : '../profile.png';
-
-      let statusClass = 'presence-offline';
-      let statusKey = 'discord_offline';
-      const nowTs = Date.now();
-
-      if (d.discord_status === 'online' || d.discord_status === 'dnd') {
-        statusClass = 'presence-online';
-        statusKey = 'discord_online';
-        fetch(`${FIREBASE_DB_URL}/discord.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lastSeenTs: nowTs, lastStatus: 'online' })
-        }).catch(() => {});
-      } else if (d.discord_status === 'idle') {
-        statusClass = 'presence-idle';
-        statusKey = 'discord_idle';
-        fetch(`${FIREBASE_DB_URL}/discord.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lastSeenTs: nowTs, lastStatus: 'idle' })
-        }).catch(() => {});
-      }
-
-      const exactTime = fbData.lastSeenTs ? formatTimestamp(fbData.lastSeenTs) : (fbData.lastSeen || formatTimestamp(nowTs));
-      const lastSeenText = exactTime ? ` : ${exactTime}` : '';
-
-      const customStatus = (d.activities || []).find((a) => a.type === 4);
-      const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
-      const fullDesc = fbData.description || '';
-      const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
-
-      document.getElementById('dcAvatar').src = avatarUrl;
-      document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
-      document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
-      document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
-      document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
-      document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-      document.getElementById('dcShortBio').textContent = shortBio;
-      document.getElementById('dcDescription').textContent = fullDesc;
-
-      const badgesWrap = document.getElementById('dcBadgesList');
-      badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-      applyLanguage(getCurrentLang());
-    } catch (e) {
-      document.getElementById('dcDisplayName').textContent = 'zenon';
+  const renderDiscord = () => {
+    const d = latestLanyard;
+    const user = d.discord_user || {};
+    if (user.id && user.avatar) {
+      document.getElementById('dcAvatar').src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
     }
-  }
 
-  refreshDiscord();
-  setInterval(refreshDiscord, 15000);
+    let statusClass = 'presence-offline';
+    let statusKey = 'discord_offline';
+    if (d.discord_status === 'online' || d.discord_status === 'dnd') {
+      statusClass = 'presence-online';
+      statusKey = 'discord_online';
+    } else if (d.discord_status === 'idle') {
+      statusClass = 'presence-idle';
+      statusKey = 'discord_idle';
+    }
+
+    const lastSeenText = formatExactLastSeen(fbData.lastSeenTs, fbData.lastSeen, getCurrentLang());
+    const customStatus = (d.activities || []).find((a) => a.type === 4);
+    const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
+    const fullDesc = fbData.description || '';
+    const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
+
+    document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
+    document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
+    document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
+    document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
+    document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
+    document.getElementById('dcShortBio').textContent = shortBio;
+    document.getElementById('dcDescription').textContent = fullDesc;
+
+    const badgesWrap = document.getElementById('dcBadgesList');
+    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
+    applyLanguage(getCurrentLang());
+  };
+
+  subscribeFirebaseStream('discord', (data) => {
+    fbData = data || {};
+    renderDiscord();
+  });
+
+  if (typeof WebSocket !== 'undefined') {
+    const connectLanyardWS = () => {
+      const ws = new WebSocket('wss://api.lanyard.rest/socket');
+      let hbInterval = null;
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.op === 1 && msg.d && msg.d.heartbeat_interval) {
+            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_USER_ID } }));
+            hbInterval = setInterval(() => {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ op: 3 }));
+              }
+            }, msg.d.heartbeat_interval);
+          } else if (msg.op === 0 && (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE')) {
+            latestLanyard = msg.d || {};
+            if (latestLanyard.discord_status === 'online' || latestLanyard.discord_status === 'idle') {
+              const nowTs = Date.now();
+              fbData.lastSeenTs = nowTs;
+              fetch(`${FIREBASE_DB_URL}/discord.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ lastSeenTs: nowTs })
+              }).catch(() => {});
+            }
+            renderDiscord();
+          }
+        } catch (e) {}
+      };
+      ws.onclose = () => {
+        if (hbInterval) clearInterval(hbInterval);
+        setTimeout(connectLanyardWS, 3000);
+      };
+    };
+    connectLanyardWS();
+  }
 }
 
-async function initWhatsAppPage() {
+function initWhatsAppPage() {
   const container = document.getElementById('whatsappProfileRoot');
   if (!container) return;
 
-  async function refreshWhatsApp() {
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/whatsapp.json`);
-      const data = (await res.json()) || {};
-
-      let statusClass = 'presence-offline';
-      let statusKey = 'discord_offline';
-      if (data.status === 'online') {
-        statusClass = 'presence-online';
-        statusKey = 'discord_online';
-      } else if (data.status === 'idle') {
-        statusClass = 'presence-idle';
-        statusKey = 'discord_idle';
-      }
-
-      const exactTime = data.lastSeenTs ? formatTimestamp(data.lastSeenTs) : (data.lastSeen || '');
-      const lastSeenText = exactTime ? ` : ${exactTime}` : '';
-
-      document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
-      document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
-      document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-      document.getElementById('waShortBio').textContent = data.shortBio || '';
-      document.getElementById('waDescription').textContent = data.description || '';
-
-      const badges = [];
-      if (data.metaVerified) badges.push('Meta Verified');
-      if (data.metaOne) badges.push('Meta One');
-      if (data.metaSafety) badges.push('Meta Safety');
-
-      const badgesWrap = document.getElementById('waBadgesList');
-      badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-      applyLanguage(getCurrentLang());
-    } catch (e) {
-      document.getElementById('waStatusLabel').setAttribute('data-i18n', 'discord_offline');
+  subscribeFirebaseStream('whatsapp', (data) => {
+    const d = data || {};
+    let statusClass = 'presence-offline';
+    let statusKey = 'discord_offline';
+    if (d.status === 'online') {
+      statusClass = 'presence-online';
+      statusKey = 'discord_online';
+    } else if (d.status === 'idle') {
+      statusClass = 'presence-idle';
+      statusKey = 'discord_idle';
     }
-  }
 
-  refreshWhatsApp();
-  setInterval(refreshWhatsApp, 15000);
+    const lastSeenText = formatExactLastSeen(d.lastSeenTs, d.lastSeen, getCurrentLang());
+    document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
+    document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
+    document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
+    document.getElementById('waShortBio').textContent = d.shortBio || '';
+    document.getElementById('waDescription').textContent = d.description || '';
+
+    const badges = [];
+    if (d.metaVerified) badges.push('Meta Verified');
+    if (d.metaOne) badges.push('Meta One');
+    if (d.metaSafety) badges.push('Meta Safety');
+
+    const badgesWrap = document.getElementById('waBadgesList');
+    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
+    applyLanguage(getCurrentLang());
+  });
 }
 
 async function initBlogListPage() {
@@ -508,8 +566,8 @@ async function initBlogListPage() {
       card.className = 'bento-card col-6';
       card.style.textDecoration = 'none';
       card.innerHTML = `
-        <h3 class="card-title" data-auto-translate>${titleEl.textContent.trim()}</h3>
-        <p class="blog-excerpt" data-auto-translate>${bodyEl.textContent.trim()}</p>
+        <h3 class="card-title" data-auto-translate="true">${titleEl.textContent.trim()}</h3>
+        <p class="blog-excerpt" data-auto-translate="true">${bodyEl.textContent.trim()}</p>
       `;
       grid.appendChild(card);
       index++;
@@ -521,7 +579,7 @@ async function initBlogListPage() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  applyFavicon();
+  ensureFavicon();
   renderShell();
   const boltSlot = document.getElementById('batteryBolt');
   if (boltSlot) boltSlot.innerHTML = ICONS.bolt;
