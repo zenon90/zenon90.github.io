@@ -10,63 +10,123 @@ const DISCORD_USER_ID = '1566450003562598551';
 const app = express();
 app.use(express.json());
 
-let phoneOnline = false;
+let activeSock = null;
+let lastPresenceState = 'offline';
 let lastDiscordState = '';
 
 async function patchFirebase(path, payload) {
   try {
-    await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-  } catch (e) {
-    console.log('FIREBASE ERROR:', e.message);
+    if (!res.ok) {
+      console.error(`FIREBASE ERROR [${path}]:`, res.status);
+    }
+  } catch (err) {
+    console.error(`FIREBASE NETWORK ERROR [${path}]:`, err.message);
   }
 }
 
-function formatCairoTime() {
+async function isPhoneOnline() {
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/device.json`);
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data || !data.updatedAt) return false;
+    return (Date.now() - Number(data.updatedAt)) < 180000;
+  } catch (e) {
+    return false;
+  }
+}
+
+function formatCairoDateTime() {
   return new Date().toLocaleString('en-GB', {
     timeZone: 'Africa/Cairo',
-    year: 'numeric',
-    month: '2-digit',
     day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hour12: true
   });
 }
 
-async function pollDiscordPresence() {
+async function syncWhatsAppProfile(sock, currentStatus) {
+  let shortBio = '';
+  let description = '';
+
+  try {
+    const statusRes = await sock.fetchStatus(MY_JID);
+    if (Array.isArray(statusRes) && statusRes[0] && statusRes[0].status) {
+      shortBio = typeof statusRes[0].status === 'string'
+        ? statusRes[0].status
+        : (statusRes[0].status.status || '');
+    } else if (statusRes && statusRes.status) {
+      shortBio = typeof statusRes.status === 'string'
+        ? statusRes.status
+        : (statusRes.status.status || '');
+    }
+  } catch (e) {}
+
+  try {
+    const biz = await sock.getBusinessProfile(MY_JID);
+    if (biz) {
+      description = biz.description || biz.address || '';
+      if (!shortBio && biz.category) {
+        shortBio = biz.category;
+      }
+    }
+  } catch (e) {}
+
+  if (!description) {
+    description = shortBio;
+  }
+
+  const payload = {
+    status: currentStatus,
+    lastSeen: formatCairoDateTime(),
+    lastSeenTs: Date.now(),
+    metaVerified: false,
+    metaOne: true,
+    metaSafety: true
+  };
+
+  if (shortBio) payload.shortBio = shortBio;
+  if (description) payload.description = description;
+
+  await patchFirebase('whatsapp', payload);
+  console.log('WHATSAPP DATA UPDATED:', currentStatus);
+}
+
+async function syncDiscordPresence() {
   try {
     const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`);
+    if (!res.ok) return;
     const json = await res.json();
-    const status = json && json.data ? json.data.discord_status : '';
-    if (!status) return;
-    const isActive = status === 'online' || status === 'dnd' || status === 'idle';
-    if (isActive || (lastDiscordState && lastDiscordState !== 'offline' && status === 'offline')) {
+    const d = json && json.data ? json.data : null;
+    if (!d) return;
+
+    const status = d.discord_status || 'offline';
+    const isOnlineNow = status === 'online' || status === 'idle' || status === 'dnd';
+
+    if (isOnlineNow) {
       await patchFirebase('discord', {
-        lastSeenTs: Date.now(),
-        lastSeen: formatCairoTime(),
-        lastStatus: status
+        status: status,
+        lastSeen: formatCairoDateTime(),
+        lastSeenTs: Date.now()
+      });
+    } else if (lastDiscordState !== 'offline') {
+      await patchFirebase('discord', {
+        status: 'offline',
+        lastSeen: formatCairoDateTime(),
+        lastSeenTs: Date.now()
       });
     }
     lastDiscordState = status;
   } catch (e) {}
 }
-
-app.post('/battery', async (req, res) => {
-  const { level, charging } = req.body || {};
-  if (typeof level === 'number') {
-    phoneOnline = true;
-    await patchFirebase('device', {
-      level: Math.round(level),
-      charging: Boolean(charging),
-      updatedAt: Date.now()
-    });
-  }
-  res.json({ ok: true });
-});
 
 app.get('/', (req, res) => {
   res.send('zenon sync active');
@@ -80,123 +140,119 @@ async function startBot() {
     version,
     auth: state,
     logger: pino({ level: 'silent' }),
-    printQRInTerminal: false
+    printQRInTerminal: false,
+    syncFullHistory: false,
+    markOnlineOnConnect: false
   });
 
+  activeSock = sock;
+
   if (!sock.authState.creds.registered) {
+    console.log('REQUESTING PAIRING CODE FOR:', PHONE_NUMBER);
     setTimeout(async () => {
       try {
         const code = await sock.requestPairingCode(PHONE_NUMBER);
+        console.log('====================================');
         console.log('PAIRING CODE:', code);
+        console.log('====================================');
       } catch (err) {
-        console.log('PAIRING ERROR:', err.message);
+        console.error('PAIRING ERROR:', err.message);
       }
-    }, 3000);
+    }, 4000);
   } else {
-    console.log('WHATSAPP SESSION FOUND, CONNECTING...');
+    console.log('WHATSAPP SESSION FOUND');
   }
 
   sock.ev.on('creds.update', saveCreds);
 
-  async function syncWhatsAppProfile() {
-    try {
-      const targetJid = sock.user && sock.user.id ? `${sock.user.id.split(':')[0]}@s.whatsapp.net` : MY_JID;
-      let bioText = '';
-      try {
-        const statusRes = await sock.fetchStatus(targetJid);
-        if (Array.isArray(statusRes) && statusRes[0]) {
-          bioText = (statusRes[0].status && statusRes[0].status.status) || statusRes[0].status || '';
-        } else if (statusRes && statusRes.status) {
-          bioText = typeof statusRes.status === 'string' ? statusRes.status : (statusRes.status.status || '');
-        }
-      } catch (e) {}
-
-      let businessDesc = '';
-      try {
-        const biz = await sock.getBusinessProfile(targetJid);
-        if (biz && biz.description) {
-          businessDesc = biz.description;
-        }
-      } catch (e) {}
-
-      const payload = {
-        status: 'online',
-        lastSeen: formatCairoTime(),
-        lastSeenTs: Date.now(),
-        metaVerified: false,
-        metaOne: true,
-        metaSafety: true
-      };
-      if (bioText) payload.shortBio = String(bioText);
-      if (businessDesc || bioText) payload.description = String(businessDesc || bioText);
-
-      await patchFirebase('whatsapp', payload);
-      console.log('WHATSAPP SYNCED TO FIREBASE');
-    } catch (e) {
-      console.log('SYNC ERROR:', e.message);
-    }
-  }
-
   sock.ev.on('connection.update', async (update) => {
     const { connection, lastDisconnect } = update;
+
     if (connection === 'open') {
-      console.log('WHATSAPP CONNECTED SUCCESSFULLY');
-      const targetJid = sock.user && sock.user.id ? `${sock.user.id.split(':')[0]}@s.whatsapp.net` : MY_JID;
-      await sock.presenceSubscribe(targetJid);
-      await sock.sendPresenceUpdate('available');
-      await syncWhatsAppProfile();
-      setInterval(async () => {
-        try {
-          await sock.presenceSubscribe(targetJid);
-          await syncWhatsAppProfile();
-        } catch (e) {}
-      }, 45000);
+      console.log('WHATSAPP CONNECTED');
+      try {
+        await sock.presenceSubscribe(MY_JID);
+      } catch (e) {}
+
+      const phoneNet = await isPhoneOnline();
+      const initialStatus = phoneNet ? 'idle' : 'offline';
+      lastPresenceState = initialStatus;
+      await syncWhatsAppProfile(sock, initialStatus);
     } else if (connection === 'close') {
-      const statusCode = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output ? lastDisconnect.error.output.statusCode : 0;
-      console.log('WHATSAPP DISCONNECTED, CODE:', statusCode);
+      const code = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output
+        ? lastDisconnect.error.output.statusCode
+        : 0;
+      console.log('WHATSAPP DISCONNECTED, CODE:', code);
+
+      const phoneNet = await isPhoneOnline();
       await patchFirebase('whatsapp', {
-        status: phoneOnline ? 'idle' : 'offline',
-        lastSeen: formatCairoTime(),
+        status: phoneNet ? 'idle' : 'offline',
+        lastSeen: formatCairoDateTime(),
         lastSeenTs: Date.now()
       });
-      if (statusCode !== DisconnectReason.loggedOut) {
+
+      if (code !== DisconnectReason.loggedOut) {
         setTimeout(startBot, 5000);
+      } else {
+        console.log('SESSION LOGGED OUT, DELETE auth_session FOLDER TO RE-PAIR');
       }
     }
   });
 
   sock.ev.on('presence.update', async (update) => {
-    const targetJid = sock.user && sock.user.id ? `${sock.user.id.split(':')[0]}@s.whatsapp.net` : MY_JID;
-    if ((update.id === targetJid || update.id === MY_JID) && update.presences) {
-      const pObj = update.presences[targetJid] || update.presences[MY_JID];
-      if (!pObj) return;
-      const p = pObj.lastKnownPresence;
+    if (update.id === MY_JID && update.presences && update.presences[MY_JID]) {
+      const p = update.presences[MY_JID].lastKnownPresence;
       const isAvailable = p === 'available' || p === 'composing' || p === 'recording';
+      let nextStatus = 'offline';
+
+      if (isAvailable) {
+        nextStatus = 'online';
+      } else {
+        const phoneNet = await isPhoneOnline();
+        nextStatus = phoneNet ? 'idle' : 'offline';
+      }
+
+      lastPresenceState = nextStatus;
       await patchFirebase('whatsapp', {
-        status: isAvailable ? 'online' : (phoneOnline ? 'idle' : 'offline'),
-        lastSeen: formatCairoTime(),
+        status: nextStatus,
+        lastSeen: formatCairoDateTime(),
         lastSeenTs: Date.now()
       });
+      console.log('PRESENCE CHANGED:', nextStatus);
     }
   });
 }
 
-const PORT = process.env.SERVER_PORT || process.env.PORT || 5988;
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log('SERVER RUNNING ON PORT:', PORT);
-  startBot();
-  pollDiscordPresence();
-  setInterval(pollDiscordPresence, 20000);
-});
-
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    const fallbackPort = Math.floor(10000 + Math.random() * 40000);
-    app.listen(fallbackPort, '0.0.0.0', () => {
-      console.log('SERVER RUNNING ON PORT:', fallbackPort);
-      startBot();
-      pollDiscordPresence();
-      setInterval(pollDiscordPresence, 20000);
-    });
+setInterval(async () => {
+  if (activeSock) {
+    try {
+      await activeSock.presenceSubscribe(MY_JID);
+    } catch (e) {}
+    if (lastPresenceState !== 'online') {
+      const phoneNet = await isPhoneOnline();
+      const computed = phoneNet ? 'idle' : 'offline';
+      await syncWhatsAppProfile(activeSock, computed);
+    } else {
+      await syncWhatsAppProfile(activeSock, 'online');
+    }
   }
-});
+  await syncDiscordPresence();
+}, 45000);
+
+function startServer(port) {
+  const server = app.listen(port, () => {
+    console.log('SERVER RUNNING ON PORT:', port);
+    startBot();
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      startServer(Number(port) + 1);
+    } else {
+      console.error('SERVER ERROR:', err.message);
+    }
+  });
+}
+
+const INITIAL_PORT = Number(process.env.SERVER_PORT || process.env.PORT || 5988);
+startServer(INITIAL_PORT);
