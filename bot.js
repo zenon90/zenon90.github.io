@@ -1,5 +1,6 @@
 const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, DisconnectReason } = require('@whiskeysockets/baileys');
 const express = require('express');
+const fs = require('fs');
 const pino = require('pino');
 
 const FIREBASE_DB_URL = 'https://zenon90-ebeb1-default-rtdb.firebaseio.com';
@@ -11,6 +12,7 @@ const app = express();
 app.use(express.json());
 
 let activeSock = null;
+let isWaConnected = false;
 let lastPresenceState = 'offline';
 let lastDiscordState = '';
 
@@ -53,45 +55,50 @@ function formatCairoDateTime() {
   });
 }
 
-async function syncWhatsAppProfile(sock, currentStatus) {
+async function syncWhatsAppProfile(sock, currentStatus, updateLastSeen) {
   let shortBio = '';
   let description = '';
 
-  try {
-    const statusRes = await sock.fetchStatus(MY_JID);
-    if (Array.isArray(statusRes) && statusRes[0] && statusRes[0].status) {
-      shortBio = typeof statusRes[0].status === 'string'
-        ? statusRes[0].status
-        : (statusRes[0].status.status || '');
-    } else if (statusRes && statusRes.status) {
-      shortBio = typeof statusRes.status === 'string'
-        ? statusRes.status
-        : (statusRes.status.status || '');
-    }
-  } catch (e) {}
-
-  try {
-    const biz = await sock.getBusinessProfile(MY_JID);
-    if (biz) {
-      description = biz.description || biz.address || '';
-      if (!shortBio && biz.category) {
-        shortBio = biz.category;
+  if (isWaConnected && sock) {
+    try {
+      const statusRes = await sock.fetchStatus(MY_JID);
+      if (Array.isArray(statusRes) && statusRes[0] && statusRes[0].status) {
+        shortBio = typeof statusRes[0].status === 'string'
+          ? statusRes[0].status
+          : (statusRes[0].status.status || '');
+      } else if (statusRes && statusRes.status) {
+        shortBio = typeof statusRes.status === 'string'
+          ? statusRes.status
+          : (statusRes.status.status || '');
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
 
-  if (!description) {
+    try {
+      const biz = await sock.getBusinessProfile(MY_JID);
+      if (biz) {
+        description = biz.description || biz.address || '';
+        if (!shortBio && biz.category) {
+          shortBio = biz.category;
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (!description && shortBio) {
     description = shortBio;
   }
 
   const payload = {
     status: currentStatus,
-    lastSeen: formatCairoDateTime(),
-    lastSeenTs: Date.now(),
     metaVerified: false,
     metaOne: true,
     metaSafety: true
   };
+
+  if (updateLastSeen) {
+    payload.lastSeen = formatCairoDateTime();
+    payload.lastSeenTs = Date.now();
+  }
 
   if (shortBio) payload.shortBio = shortBio;
   if (description) payload.description = description;
@@ -169,32 +176,39 @@ async function startBot() {
     const { connection, lastDisconnect } = update;
 
     if (connection === 'open') {
+      isWaConnected = true;
       console.log('WHATSAPP CONNECTED');
       try {
         await sock.presenceSubscribe(MY_JID);
       } catch (e) {}
 
-      const phoneNet = await isPhoneOnline();
-      const initialStatus = phoneNet ? 'idle' : 'offline';
-      lastPresenceState = initialStatus;
-      await syncWhatsAppProfile(sock, initialStatus);
+      lastPresenceState = 'online';
+      await syncWhatsAppProfile(sock, 'online', true);
     } else if (connection === 'close') {
+      isWaConnected = false;
       const code = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output
         ? lastDisconnect.error.output.statusCode
         : 0;
       console.log('WHATSAPP DISCONNECTED, CODE:', code);
 
       const phoneNet = await isPhoneOnline();
+      const nextStatus = phoneNet ? 'idle' : 'offline';
+      const shouldStamp = lastPresenceState === 'online';
+      lastPresenceState = nextStatus;
+
       await patchFirebase('whatsapp', {
-        status: phoneNet ? 'idle' : 'offline',
-        lastSeen: formatCairoDateTime(),
-        lastSeenTs: Date.now()
+        status: nextStatus,
+        ...(shouldStamp ? { lastSeen: formatCairoDateTime(), lastSeenTs: Date.now() } : {})
       });
 
-      if (code !== DisconnectReason.loggedOut) {
-        setTimeout(startBot, 5000);
+      if (code === DisconnectReason.loggedOut || code === 401) {
+        console.log('SESSION LOGGED OUT, CLEARING OLD SESSION AND GENERATING NEW CODE');
+        try {
+          fs.rmSync('./auth_session', { recursive: true, force: true });
+        } catch (e) {}
+        setTimeout(startBot, 3000);
       } else {
-        console.log('SESSION LOGGED OUT, DELETE auth_session FOLDER TO RE-PAIR');
+        setTimeout(startBot, 5000);
       }
     }
   });
@@ -212,29 +226,33 @@ async function startBot() {
         nextStatus = phoneNet ? 'idle' : 'offline';
       }
 
+      const shouldStamp = isAvailable || lastPresenceState === 'online';
       lastPresenceState = nextStatus;
-      await patchFirebase('whatsapp', {
-        status: nextStatus,
-        lastSeen: formatCairoDateTime(),
-        lastSeenTs: Date.now()
-      });
+
+      const payload = { status: nextStatus };
+      if (shouldStamp) {
+        payload.lastSeen = formatCairoDateTime();
+        payload.lastSeenTs = Date.now();
+      }
+
+      await patchFirebase('whatsapp', payload);
       console.log('PRESENCE CHANGED:', nextStatus);
     }
   });
 }
 
 setInterval(async () => {
-  if (activeSock) {
+  if (isWaConnected && activeSock) {
     try {
       await activeSock.presenceSubscribe(MY_JID);
     } catch (e) {}
-    if (lastPresenceState !== 'online') {
-      const phoneNet = await isPhoneOnline();
-      const computed = phoneNet ? 'idle' : 'offline';
-      await syncWhatsAppProfile(activeSock, computed);
-    } else {
-      await syncWhatsAppProfile(activeSock, 'online');
-    }
+    await syncWhatsAppProfile(activeSock, lastPresenceState, lastPresenceState === 'online');
+  } else {
+    const phoneNet = await isPhoneOnline();
+    const computed = phoneNet ? 'idle' : 'offline';
+    const shouldStamp = lastPresenceState === 'online';
+    lastPresenceState = computed;
+    await syncWhatsAppProfile(null, computed, shouldStamp);
   }
   await syncDiscordPresence();
 }, 45000);
