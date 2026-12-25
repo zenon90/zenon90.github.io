@@ -3,19 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>zenon | First Note</title>
-  <link rel="icon" type="image/svg+xml" href="../logo.svg">
-  <link rel="stylesheet" href="../style.css">
+  <title>Zenon Blog - Post 1</title>
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="stylesheet" href="../style.css?v=6">
 </head>
 <body data-depth="1">
   <main class="main-container">
-    <article class="bento-card">
-      <h1 class="section-title blog-post-title" data-auto-translate>بداية رحلتي في تطوير البرمجيات</h1>
-      <div class="blog-post-body" data-auto-translate style="margin-top: 16px; line-height: 1.85; white-space: pre-line;">
-        بدأت تعلم البرمجه في سن 14 سنة و كانت البداية عندما كان لدي صديق يصنع بوت واتساب خاص به ، فكان لدي فضول عن ما يفعله لذلك بدأت اتعمق حتى دخلت مجال چافاسكريبت و من هنا بدأت أتعمق كلما اعرف لغة أتعلمها و ذلك كي أنافس أكبر الشركات و المنظمات و المطورين الخبراء بمفردي و انشاء واجهات استخدام بسيطة للمستخدمين حيث لا تكون معقدة و صعبة الاستخدام ، بدأت مؤخراً في إنشاء لغة Bytox التي خصصتها لبناء البوتات فقط كي تكون احترافية و لا تحتاج إلى سيرفرات و واجهات تطوير كثيرة و لا تحتاج الى كتابة العديد من الملفات ل بوت واحد ..
+    <div class="bento-grid">
+      <article class="bento-card col-12">
+        <img class="blog-hero-img blog-post-image" src="./blog1.png" alt="" onerror="this.style.display='none'">
+        <h1 class="section-title blog-post-title" data-auto-translate="true">دليل إضافة مدونة جديدة بنظام البطاقات والصور</h1>
+      </article>
+
+      <section class="bento-card col-12">
+        <h2 class="card-title" data-auto-translate="true">الفقرة الأولى: كيف يعمل نظام البطاقات</h2>
+        <p class="blog-paragraph-card blog-post-body" data-auto-translate="true" style="margin-top: 10px;">هذا الملف هو المثال العملي لكتابة التدوينات في موقعك؛ كل بطاقة هنا تمثل فقرة مستقلة داخل المقال، ويقوم فهرس المدونات تلقائياً بجلب أول ثلاثة أسطر من هذه الفقرة الأولى لعرضها في بطاقة المعاينة الرئيسية.</p>
+      </section>
+
+      <section class="bento-card col-12">
+        <h2 class="card-title" data-auto-translate="true">الفقرة الثانية: المتغيرات التي تغيّرها عند إضافة تدوينة جديدة</h2>
+        <p class="blog-paragraph-card" data-auto-translate="true" style="margin-top: 10px;">لإضافة تدوينة جديدة باسم blog2.html داخل مجلد blog، انسخ هذا الملف وغيّر المتغيرات الأربعة التالية فقط: أولاً عنوان المتصفح داخل وسم title، ثانياً مسار الصورة blog1.png ليصبح blog2.png (وتظهر تلقائياً فوق العنوان هنا وكأيقونة مصغرة بجانب العنوان في صفحة المدونات)، ثالثاً نص العنوان داخل وسم h1، ورابعاً نصوص الفقرات داخل بطاقات section.</p>
+        <div class="code-sample-box">&lt;title&gt;اسم التدوينة في شريط المتصفح - zenon&lt;/title&gt;
+
+&lt;article class="bento-card col-12"&gt;
+  &lt;img class="blog-hero-img blog-post-image" src="./blog2.png" alt="" onerror="this.style.display='none'"&gt;
+  &lt;h1 class="section-title blog-post-title" data-auto-translate="true"&gt;عنوان التدوينة الجديدة&lt;/h1&gt;
+&lt;/article&gt;
+
+&lt;section class="bento-card col-12"&gt;
+  &lt;p class="blog-paragraph-card blog-post-body" data-auto-translate="true"&gt;الفقرة الأولى (يظهر أول 3 أسطر منها في صفحة المدونات).&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section class="bento-card col-12"&gt;
+  &lt;p class="blog-paragraph-card" data-auto-translate="true"&gt;الفقرة الثانية (انسخ هذه البطاقة لأي عدد من الفقرات).&lt;/p&gt;
+&lt;/section&gt;</div>
+      </section>
+
+      <div class="col-12">
+        <a class="action-btn" href="./" data-i18n="nav_blog">Blog</a>
       </div>
-    </article>
+    </div>
   </main>
-  <script src="../app.js"></script>
+  <script src="../app.js?v=6"></script>
 </body>
 </html>
