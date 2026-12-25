@@ -4,50 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zenon</title>
-  <link rel="icon" type="image/png" href="./logo.png">
-  <link rel="stylesheet" href="./style.css?v=10">
+  <link rel="icon" type="image/webp" href="./logo.webp">
+  <link rel="stylesheet" href="./style.css?v=12">
 </head>
 <body data-depth="0">
   <main class="main-container">
-    <div class="top-intro-card">
-      <p class="hero-bio" data-i18n="hero_bio">Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.</p>
-      <a class="more-about-link" href="./about/" data-i18n="hero_more_about">More about me</a>
-    </div>
-
-    <div class="status-pills-row">
-      <div class="battery-pill">
-        <div class="battery-icon-box">
-          <div class="battery-shell">
-            <div class="battery-fill" id="batteryFill" style="width: 0%;"></div>
-            <div class="battery-bolt" id="batteryBolt"></div>
-          </div>
-          <div class="battery-cap"></div>
-        </div>
-        <span id="batteryText" data-i18n="battery_updating">Updating ...</span>
-      </div>
-
-      <div class="battery-pill" id="weatherPill">
-        <span id="weatherIconSlot"></span>
-        <span id="weatherTempText">--°C</span>
-      </div>
-    </div>
-
     <div class="hero-wrapper">
-      <div class="flip-container">
-        <div class="flip-inner" id="heroFlipInner">
-          <div class="flip-face flip-front">
-            <img class="flip-img" src="./profile.png" alt="zenon">
-            <span class="flip-caption" data-i18n="hero_avatar_caption">Current Avatar</span>
+      <div class="hero-top-section">
+        <p class="hero-bio" data-i18n="hero_bio">Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.</p>
+        <a class="more-about-link" href="./about/" data-i18n="hero_more_about">More about me</a>
+      </div>
+
+      <div class="status-pills-row">
+        <div class="battery-pill">
+          <div class="battery-icon-box">
+            <div class="battery-shell">
+              <div class="battery-fill" id="batteryFill" style="width: 0%;"></div>
+              <div class="battery-bolt" id="batteryBolt"></div>
+            </div>
+            <div class="battery-cap"></div>
           </div>
-          <div class="flip-face flip-back">
-            <img class="flip-img" src="./zenon-logo.png" alt="zenon logo">
-            <span class="flip-caption" data-i18n="hero_logo_caption">Brand Logo</span>
-          </div>
+          <span id="batteryText" data-i18n="battery_updating">Updating ...</span>
+        </div>
+
+        <div class="battery-pill" id="weatherPill">
+          <span id="weatherIconSlot"></span>
+          <span id="weatherTempText">--°C</span>
         </div>
       </div>
-      <h1 class="hero-title">zenon</h1>
+
+      <div class="hero-left-card">
+        <div class="flip-container">
+          <div class="flip-inner" id="heroFlipInner">
+            <div class="flip-face flip-front">
+              <img class="flip-img" src="./profile.webp" alt="zenon" decoding="async">
+              <span class="flip-caption" data-i18n="hero_avatar_caption">Current Avatar</span>
+            </div>
+            <div class="flip-face flip-back">
+              <img class="flip-img" src="./zenon-logo.webp" alt="zenon logo" decoding="async">
+              <span class="flip-caption" data-i18n="hero_logo_caption">Brand Logo</span>
+            </div>
+          </div>
+        </div>
+        <h1 class="hero-title">zenon</h1>
+      </div>
     </div>
   </main>
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>
