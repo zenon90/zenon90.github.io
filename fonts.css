@@ -1,1 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Creepster&family=JetBrains+Mono:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Rubik+Wet+Paint&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Aref+Ruqaa+Ink:wght@700&family=Creepster&family=JetBrains+Mono:wght@400;600;700&family=Lemonada:wght@400;600;700&display=swap');
+
+@font-face {
+  font-family: 'Ff Bouya Messy';
+  src: local('Ff Bouya Messy'), local('FF Bouya Messy'), url('./fonts/FFBouyaMessy.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pt Bold Broken';
+  src: local('Pt Bold Broken'), local('PT Bold Broken'), url('./fonts/PTBoldBroken.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Horror Display';
+  src: local('Horror Display'), local('Creepster'), url('./fonts/Creepster-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Monospace Custom';
+  src: local('JetBrains Mono'), local('Fira Code'), url('./fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
