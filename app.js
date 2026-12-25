@@ -149,6 +149,17 @@ function getBasePath() {
   return depth === '1' ? '..' : '.';
 }
 
+function applyBackgroundFix() {
+  const base = getBasePath();
+  let styleTag = document.getElementById('zenonDynamicBgStyle');
+  if (!styleTag) {
+    styleTag = document.createElement('style');
+    styleTag.id = 'zenonDynamicBgStyle';
+    document.head.appendChild(styleTag);
+  }
+  styleTag.textContent = `body::before { background-image: linear-gradient(to bottom, rgba(7, 5, 12, 0.25) 0%, rgba(7, 5, 12, 0.65) 50%, rgba(0, 0, 0, 0.96) 85%, #000000 100%), url('${base}/back.png') !important; }`;
+}
+
 function ensureFavicon() {
   const base = getBasePath();
   let link = document.querySelector("link[rel*='icon']");
@@ -559,14 +570,23 @@ async function initBlogListPage() {
       const doc = new DOMParser().parseFromString(htmlText, 'text/html');
       const titleEl = doc.querySelector('.blog-post-title');
       const bodyEl = doc.querySelector('.blog-post-body');
+      const imgEl = doc.querySelector('.blog-post-image');
       if (!titleEl || !bodyEl) break;
+
+      const imgSrc = imgEl ? imgEl.getAttribute('src') : `./blog${index}.png`;
+      const thumbHTML = imgSrc
+        ? `<img class="blog-card-thumb" src="${imgSrc}" alt="" onerror="this.style.display='none'">`
+        : '';
 
       const card = document.createElement('a');
       card.href = `./blog${index}`;
       card.className = 'bento-card col-6';
       card.style.textDecoration = 'none';
       card.innerHTML = `
-        <h3 class="card-title" data-auto-translate="true">${titleEl.textContent.trim()}</h3>
+        <div class="blog-card-header">
+          ${thumbHTML}
+          <h3 class="card-title" data-auto-translate="true">${titleEl.textContent.trim()}</h3>
+        </div>
         <p class="blog-excerpt" data-auto-translate="true">${bodyEl.textContent.trim()}</p>
       `;
       grid.appendChild(card);
@@ -579,6 +599,7 @@ async function initBlogListPage() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyBackgroundFix();
   ensureFavicon();
   renderShell();
   const boltSlot = document.getElementById('batteryBolt');
