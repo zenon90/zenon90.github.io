@@ -7,10 +7,10 @@
   --text-purple: #b589d6;
   --sidebar-btn: #160c24;
   --heart-light: #d580ff;
-  --font-en-body: 'Monospace Custom', monospace;
-  --font-en-head: 'Horror Display', sans-serif;
-  --font-ar-body: 'Pt Bold Broken', sans-serif;
-  --font-ar-head: 'Ff Bouya Messy', sans-serif;
+  --font-en-body: 'JetBrains Mono', 'Monospace Custom', 'Courier New', monospace;
+  --font-en-head: 'Creepster', 'Horror Display', cursive, sans-serif;
+  --font-ar-body: 'Cairo', 'Pt Bold Broken', Tahoma, Arial, sans-serif;
+  --font-ar-head: 'Rakkas', 'Ff Bouya Messy', cursive, sans-serif;
 }
 
 * {
@@ -64,7 +64,7 @@ html[dir="rtl"] body {
 h1, h2, h3, h4, .section-title, .card-title {
   color: var(--heading-purple);
   font-family: var(--font-en-head);
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
 }
 
 html[dir="rtl"] h1,
@@ -74,7 +74,7 @@ html[dir="rtl"] h4,
 html[dir="rtl"] .section-title,
 html[dir="rtl"] .card-title {
   font-family: var(--font-ar-head);
-  letter-spacing: 0;
+  letter-spacing: 0.4px;
 }
 
 .topbar {
@@ -109,7 +109,7 @@ html[dir="rtl"] .card-title {
 
 .topbar-name {
   color: var(--heading-purple);
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 2px;
@@ -643,6 +643,17 @@ html[dir="rtl"] .card-title {
   color: var(--text-purple);
 }
 
+.inner-box {
+  background: #0c0816;
+  border: 1.5px solid var(--neon-purple);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 12px;
+  box-shadow: inset 0 0 10px rgba(73, 0, 122, 0.35);
+  color: var(--text-purple);
+  line-height: 1.75;
+}
+
 .code-sample-box {
   background: #05030a;
   border: 1.5px solid var(--neon-purple);
@@ -652,7 +663,7 @@ html[dir="rtl"] .card-title {
   overflow-x: auto;
   direction: ltr;
   text-align: left;
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
   font-size: 0.85rem;
   line-height: 1.6;
   color: #e0b3ff;
@@ -680,7 +691,7 @@ html[dir="rtl"] .card-title {
   gap: 8px;
   color: var(--heading-purple);
   text-decoration: none;
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
 }
 
 .pulse-heart {
@@ -697,7 +708,7 @@ html[dir="rtl"] .card-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
 }
 
 .footer-brand img {
