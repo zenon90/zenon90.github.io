@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>No Program by AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #050208;
+      color: #f3e8ff;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      line-height: 1.85;
+    }
+
+    .bg-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background-image:
+        linear-gradient(
+          to bottom,
+          rgba(5, 2, 8, 0.05) 0%,
+          rgba(5, 2, 8, 0.35) 35%,
+          rgba(5, 2, 8, 0.85) 70%,
+          #000000 100%
+        ),
+        url('back.png');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(36, 11, 58, 0.88), rgba(18, 5, 30, 0.94));
+      border: 1.5px solid #4c1d95;
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.28s ease,
+                  background 0.28s ease;
+    }
+
+    .card:hover {
+      border-color: #7e22ce;
+    }
+
+    .card:active,
+    .card.active-glow {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #d946ef;
+      background: linear-gradient(145deg, rgba(59, 14, 98, 0.94), rgba(26, 7, 46, 0.97));
+      box-shadow:
+        0 0 18px rgba(192, 38, 211, 0.75),
+        0 0 38px rgba(147, 51, 234, 0.55),
+        inset 0 0 14px rgba(217, 70, 239, 0.25);
+    }
+
+    .header-card {
+      text-align: center;
+      padding: 36px 24px;
+      border-width: 2px;
+    }
+
+    .site-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #f5d0fe;
+      text-shadow: 0 0 16px rgba(192, 38, 211, 0.7);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .site-subtitle {
+      margin-top: 10px;
+     font-size: 1.05rem;
+      color: #d8b4fe;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #e879f9;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #d946ef;
+      box-shadow: 0 0 10px #d946ef;
+      flex-shrink: 0;
+    }
+
+    .paragraph-text {
+      font-size: 1.1rem;
+      color: #ede9fe;
+      text-align: justify;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 16px;
+      padding: 18px;
+      color: #a855f7;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 32px 14px 48px;
+        gap: 18px;
+      }
+
+      .card {
+        padding: 20px 18px;
+        border-radius: 14px;
+      }
+
+      .site-title {
+        font-size: 2rem;
+      }
+
+      .section-title {
+        font-size: 1.2rem;
+      }
+
+      .paragraph-text {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+
+  <main class="container">
+    <header class="card header-card" tabindex="0">
+      <h1 class="site-title">No AI Program</h1>
+      <p class="site-subtitle">موقفي الشخصي من استخدام الذكاء الاصطناعي في البرمجة</p>
+    </header>
+
+    <article class="card" tabindex="0">
+      <h2 class="section-title">في الحقيقة أنا محايد</h2>
+      <p class="paragraph-text">
+        مع التطور السريع لأدوات الذكاء الاصطناعي، أصبح السؤال المعتاد في مجتمع المطورين: هل أنت مع استخدام الذكاء الاصطناعي في البرمجة أم ضده؟ بالنسبة لي، الإجابة ليست أبيض أو أسود. أنا أقف في منطقة محايدة ومحددة تماماً؛ أؤيد استخدامه كأداة بحث واستشارة، وأرفض تماماً الاعتماد عليه في كتابة الأكواد.
+      </p>
+    </article>
+
+    <article class="card" tabindex="0">
+      <h2 class="section-title">كيف أستفيد منه ؟</h2>
+      <p class="paragraph-text">
+        أتعامل مع الذكاء الاصطناعي كمستشار تقني يوفر عليّ ساعات من البحث. عندما أبدأ في التخطيط لمشروع جديد، أستخدمه للسؤال عن أفضل السيرفرات المناسبة لطبيعة المشروع، أو للمقارنة بين قواعد البيانات والخدمات السحابية المختلفة، أو لفهم فكرة عمل أداة جديدة. في هذه المرحلة، هو أداة رائعة تختصر الطريق وتساعدني على اتخاذ قرارات تقنية مدروسة قبل أن أبدأ التنفيذ.
+      </p>
+    </article>
+
+    <article class="card" tabindex="0">
+      <h2 class="section-title">لماذا أرفض أن يكتب الكود بدلاً مني؟</h2>
+      <p class="paragraph-text">
+        عندما تبدأ مرحلة التنفيذ وكتابة الكود، ينتهي دور الذكاء الاصطناعي بالنسبة لي. أؤمن بأن البرمجة الحقيقية تكمن في كتابة كل سطر يدوياً وبناء المنطق البرمجي خطوة بخطوة. الاعتماد على الذكاء الاصطناعي في توليد الأكواد يحرم المبرمج من متعة حل المشكلات، ويجعله مجرد ناقل لأكواد قد لا يفهم تفاصيلها الدقيقة. الأخطر من ذلك، أن الأكواد الجاهزة غالباً ما تحمل ثغرات أو تعقيدات غير ضرورية تجعل صيانة المشروع وتطويره مستقبلاً أمراً مرهقاً.
+      </p>
+    </article>
+
+    <article class="card" tabindex="0">
+      <h2 class="section-title">خلاصة تجربتي</h2>
+      <p class="paragraph-text">
+        الذكاء الاصطناعي أداة قوية جداً إذا وضعناها في مكانها الصحيح. بالنسبة لي، هو مرجع ممتاز للسؤال عن البنية التحتية والخدمات، لكن الكود سيبقى دائماً مساحة للإبداع الشخصي والعمل اليدوي الخالص. بهذه الطريقة أضمن أنني أستفيد من سرعة التكنولوجيا دون أن أفقد هويتي ومهارتي كمبرمج.
+      </p>
+    </article>
+
+    <footer>
+      zenon 90 &copy; 2026
+    </footer>
+  </main>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        cards.forEach((c) => {
+          if (c !== card) c.classList.remove('active-glow');
+        });
+        card.classList.toggle('active-glow');
+      });
+    });
+  </script>
+</body>
+</html>
