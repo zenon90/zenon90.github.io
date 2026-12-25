@@ -170,8 +170,8 @@ function ensureFavicon() {
     link.rel = 'icon';
     document.head.appendChild(link);
   }
-  link.type = 'image/webp';
-  link.href = `${base}/logo.webp`;
+  link.type = 'image/png';
+  link.href = `${base}/logo.png`;
 }
 
 function getCurrentLang() {
@@ -302,7 +302,7 @@ function renderShell() {
   const headerHTML = `
     <header class="topbar">
       <a class="topbar-logo-link" href="https://zenon90.github.io">
-        <img class="topbar-logo" src="${base}/logo.webp" alt="Zenon Logo" decoding="async">
+        <img class="topbar-logo" src="${base}/logo.png" alt="Zenon Logo" decoding="async">
       </a>
       <span class="topbar-name">zenon</span>
       <button class="sidebar-toggle" id="openSidebarBtn" aria-label="Menu">${ICONS.menu}</button>
@@ -333,7 +333,7 @@ function renderShell() {
         ${ICONS.heart}
       </a>
       <div class="footer-brand">
-        <img src="${base}/logo.webp" alt="Zenon" loading="lazy" decoding="async">
+        <img src="${base}/logo.png" alt="Zenon" loading="lazy" decoding="async">
         <span>zenon90.github.io</span>
       </div>
       <div>zenon 90 © 2026 - 2027</div>
@@ -657,190 +657,4 @@ function initBirthdayCountdown() {
       nextBirthday = new Date(targetYear + 1, 1, 14, 0, 0, 0);
     }
     const diff = nextBirthday - now;
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / (1000 * 60)) % 60);
-    const seconds = Math.floor((diff / 1000) % 60);
-
-    dEl.textContent = String(days).padStart(2, '0');
-    hEl.textContent = String(hours).padStart(2, '0');
-    mEl.textContent = String(minutes).padStart(2, '0');
-    sEl.textContent = String(seconds).padStart(2, '0');
-  }
-
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
-}
-
-function initDiscordPage() {
-  const container = document.getElementById('discordProfileRoot');
-  if (!container) return;
-
-  let fbData = {};
-  let latestLanyard = {};
-
-  const renderDiscord = () => {
-    const d = latestLanyard;
-    const user = d.discord_user || {};
-    if (user.id && user.avatar) {
-      document.getElementById('dcAvatar').src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
-    }
-
-    let statusClass = 'presence-offline';
-    let statusKey = 'discord_offline';
-    if (d.discord_status === 'online' || d.discord_status === 'dnd') {
-      statusClass = 'presence-online';
-      statusKey = 'discord_online';
-    } else if (d.discord_status === 'idle') {
-      statusClass = 'presence-idle';
-      statusKey = 'discord_idle';
-    }
-
-    const lastSeenText = formatExactLastSeen(fbData.lastSeenTs, fbData.lastSeen, getCurrentLang());
-    const customStatus = (d.activities || []).find((a) => a.type === 4);
-    const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
-    const fullDesc = fbData.description || '';
-    const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
-
-    document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
-    document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
-    document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
-    document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
-    document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-    document.getElementById('dcShortBio').textContent = shortBio;
-    document.getElementById('dcDescription').textContent = fullDesc;
-
-    const badgesWrap = document.getElementById('dcBadgesList');
-    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-    applyLanguage(getCurrentLang());
-  };
-
-  subscribeFirebaseStream('discord', (data) => {
-    fbData = data || {};
-    renderDiscord();
-  });
-
-  if (typeof WebSocket !== 'undefined') {
-    const connectLanyardWS = () => {
-      const ws = new WebSocket('wss://api.lanyard.rest/socket');
-      let hbInterval = null;
-      ws.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          if (msg.op === 1 && msg.d && msg.d.heartbeat_interval) {
-            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_USER_ID } }));
-            hbInterval = setInterval(() => {
-              if (ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ op: 3 }));
-              }
-            }, msg.d.heartbeat_interval);
-          } else if (msg.op === 0 && (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE')) {
-            latestLanyard = msg.d || {};
-            if (latestLanyard.discord_status === 'online' || latestLanyard.discord_status === 'idle') {
-              const nowTs = Date.now();
-              fbData.lastSeenTs = nowTs;
-              fetch(`${FIREBASE_DB_URL}/discord.json`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ lastSeenTs: nowTs })
-              }).catch(() => {});
-            }
-            renderDiscord();
-          }
-        } catch (e) {}
-      };
-      ws.onclose = () => {
-        if (hbInterval) clearInterval(hbInterval);
-        setTimeout(connectLanyardWS, 3000);
-      };
-    };
-    connectLanyardWS();
-  }
-}
-
-function initWhatsAppPage() {
-  const container = document.getElementById('whatsappProfileRoot');
-  if (!container) return;
-
-  subscribeFirebaseStream('whatsapp', (data) => {
-    const d = data || {};
-    let statusClass = 'presence-offline';
-    let statusKey = 'discord_offline';
-    if (d.status === 'online') {
-      statusClass = 'presence-online';
-      statusKey = 'discord_online';
-    } else if (d.status === 'idle') {
-      statusClass = 'presence-idle';
-      statusKey = 'discord_idle';
-    }
-
-    const lastSeenText = formatExactLastSeen(d.lastSeenTs, d.lastSeen, getCurrentLang());
-    document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
-    document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
-    document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-    document.getElementById('waShortBio').textContent = d.shortBio || '';
-    document.getElementById('waDescription').textContent = d.description || '';
-
-    const badges = [];
-    if (d.metaVerified) badges.push('Meta Verified');
-    if (d.metaOne) badges.push('Meta One');
-    if (d.metaSafety) badges.push('Meta Safety');
-
-    const badgesWrap = document.getElementById('waBadgesList');
-    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-    applyLanguage(getCurrentLang());
-  });
-}
-
-async function initBlogListPage() {
-  const grid = document.getElementById('blogCardsGrid');
-  if (!grid) return;
-
-  let index = 1;
-  while (index <= 50) {
-    const fileUrl = `./blog${index}.html`;
-    try {
-      const res = await fetch(fileUrl);
-      if (!res.ok) break;
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-      const titleEl = doc.querySelector('.blog-post-title');
-      const bodyEl = doc.querySelector('.blog-post-body');
-      const imgEl = doc.querySelector('.blog-post-hero-img');
-      if (!titleEl || !bodyEl) break;
-
-      const card = document.createElement('a');
-      card.href = `./blog${index}`;
-      card.className = 'bento-card col-6';
-      card.style.textDecoration = 'none';
-      const imgSrc = imgEl ? imgEl.getAttribute('src') : `./blog${index}.webp`;
-      card.innerHTML = `
-        <div class="blog-card-header-row">
-          <img class="blog-card-thumb" src="${imgSrc}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
-          <h3 class="card-title" data-auto-translate="true">${titleEl.textContent.trim()}</h3>
-        </div>
-        <p class="blog-excerpt" data-auto-translate="true">${bodyEl.textContent.trim()}</p>
-      `;
-      grid.appendChild(card);
-      index++;
-    } catch (e) {
-      break;
-    }
-  }
-  applyLanguage(getCurrentLang());
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  registerOfflineWorker();
-  ensureFavicon();
-  renderShell();
-  const boltSlot = document.getElementById('batteryBolt');
-  if (boltSlot) boltSlot.innerHTML = ICONS.bolt;
-  applyLanguage(getCurrentLang());
-  initHomeFeatures();
-  initWeatherAtmosphere();
-  initBirthdayCountdown();
-  initDiscordPage();
-  initWhatsAppPage();
-  initBlogListPage();
-});
+    const days = Math.floor(diff / (1000
