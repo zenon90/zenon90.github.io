@@ -213,7 +213,28 @@ html[dir="rtl"] .card-title {
   width: 100%;
   max-width: 1140px;
   margin: 0 auto;
-  padding: 28px 18px 48px;
+  padding: 52px 18px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.top-intro-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.status-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
 }
 
 .bento-grid {
@@ -251,8 +272,15 @@ html[dir="rtl"] .card-title {
   align-items: center;
   text-align: center;
   gap: 16px;
+  width: fit-content;
   max-width: 480px;
-  margin: 12px auto 0;
+  margin: 12px auto 0 0;
+  align-self: flex-start;
+}
+
+html[dir="rtl"] .hero-wrapper {
+  margin: 12px auto 0 0;
+  align-self: flex-end;
 }
 
 .flip-container {
@@ -379,6 +407,7 @@ html[dir="rtl"] .card-title {
 }
 
 .more-about-link {
+  display: inline-block;
   color: var(--heading-purple);
   text-decoration: underline;
   font-weight: bold;
