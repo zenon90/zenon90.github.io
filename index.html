@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zenon</title>
-  <link rel="icon" type="image/svg+xml" href="./logo.svg">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body data-depth="0">
   <main class="main-container">
-    <section class="hero-wrapper">
+    <div class="hero-wrapper">
       <div class="flip-container">
         <div class="flip-inner" id="heroFlipInner">
-          <div class="flip-face">
+          <div class="flip-face flip-front">
             <img class="flip-img" src="./profile.png" alt="zenon">
-            <div class="flip-caption" data-i18n="hero_avatar_caption">Current Avatar</div>
+            <span class="flip-caption" data-i18n="hero_avatar_caption">Current Avatar</span>
           </div>
           <div class="flip-face flip-back">
-            <img class="flip-img" src="./zenon-logo.png" alt="zenon brand logo">
-            <div class="flip-caption" data-i18n="hero_logo_caption">Brand Logo</div>
+            <img class="flip-img" src="./zenon-logo.png" alt="zenon logo">
+            <span class="flip-caption" data-i18n="hero_logo_caption">Brand Logo</span>
           </div>
         </div>
       </div>
@@ -29,20 +29,23 @@
         <div class="battery-icon-box">
           <div class="battery-shell">
             <div class="battery-fill" id="batteryFill" style="width: 0%;"></div>
-            <span class="battery-bolt" id="batteryBolt"></span>
+            <div class="battery-bolt" id="batteryBolt"></div>
           </div>
           <div class="battery-cap"></div>
         </div>
         <span id="batteryText" data-i18n="battery_updating">Updating ...</span>
       </div>
 
-      <p class="hero-bio" data-i18n="hero_bio">
-        Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.
-      </p>
+      <div class="battery-pill" id="weatherPill">
+        <span id="weatherIconSlot"></span>
+        <span id="weatherTempText">--°C</span>
+      </div>
 
-      <a class="more-about-link" href="./about" data-i18n="hero_more_about">More about me</a>
-    </section>
+      <p class="hero-bio" data-i18n="hero_bio">Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.</p>
+
+      <a class="more-about-link" href="./about/" data-i18n="hero_more_about">More about me</a>
+    </div>
   </main>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

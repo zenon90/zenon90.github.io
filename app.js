@@ -18,7 +18,13 @@ const ICONS = {
   follow: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
   heart: '<svg class="pulse-heart" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
   bolt: '<svg width="11" height="11" viewBox="0 0 24 24" fill="#d580ff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-  shield: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l8 4v6c0 5.5-3.8 10-8 11-4.2-1-8-5.5-8-11V6l8-4z"/><polyline points="9 12 11 14 15 10"/></svg>'
+  shield: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l8 4v6c0 5.5-3.8 10-8 11-4.2-1-8-5.5-8-11V6l8-4z"/><polyline points="9 12 11 14 15 10"/></svg>',
+  weather_clear: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  weather_night: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  weather_mist: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>',
+  weather_rain: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="16" y1="19" x2="16" y2="21"/></svg>',
+  weather_snow: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>',
+  weather_wind: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>'
 };
 
 const TRANSLATIONS = {
@@ -81,7 +87,13 @@ const TRANSLATIONS = {
     whatsapp_add_btn: 'Add Contact',
     whatsapp_catalog_btn: 'View Catalog',
     whatsapp_badges: 'Verification & Protection',
-    whatsapp_bio_title: 'Bio'
+    whatsapp_bio_title: 'Bio',
+    weather_clear: 'Clear',
+    weather_night: 'Clear Night',
+    weather_mist: 'Cloudy',
+    weather_rain: 'Rainy',
+    weather_snow: 'Snowy',
+    weather_wind: 'Windy'
   },
   ar: {
     nav_home: 'الرئيسية',
@@ -142,7 +154,13 @@ const TRANSLATIONS = {
     whatsapp_add_btn: 'اضافة جهة اتصال',
     whatsapp_catalog_btn: 'عرض الكتالوج',
     whatsapp_badges: 'الشارات والحماية',
-    whatsapp_bio_title: 'النبذة التعريفية'
+    whatsapp_bio_title: 'النبذة التعريفية',
+    weather_clear: 'مشمس',
+    weather_night: 'صافي ليلاً',
+    weather_mist: 'غائم',
+    weather_rain: 'ممطر',
+    weather_snow: 'مثلج',
+    weather_wind: 'عاصف'
   }
 };
 
@@ -316,6 +334,17 @@ function classifyWeatherEffect(code, windSpeed, temp, isDay) {
   return 'clear';
 }
 
+function updateWeatherBadge(mode, temp) {
+  const iconSlot = document.getElementById('weatherIconSlot');
+  const tempText = document.getElementById('weatherTempText');
+  if (!iconSlot || !tempText) return;
+  const iconKey = `weather_${mode}`;
+  iconSlot.innerHTML = ICONS[iconKey] || ICONS.weather_clear;
+  if (typeof temp === 'number') {
+    tempText.innerHTML = `${Math.round(temp)}°C &bull; <span data-i18n="${iconKey}">${TRANSLATIONS[getCurrentLang()][iconKey]}</span>`;
+  }
+}
+
 async function initWeatherParticles() {
   const canvas = document.createElement('canvas');
   canvas.id = 'zenonWeatherCanvas';
@@ -334,12 +363,14 @@ async function initWeatherParticles() {
   window.addEventListener('resize', resize);
 
   let mode = 'clear';
+  let currentTemp = null;
   try {
-    const cachedRaw = sessionStorage.getItem('zenon_weather_mode_v3');
+    const cachedRaw = sessionStorage.getItem('zenon_weather_mode_v4');
     if (cachedRaw) {
       const parsed = JSON.parse(cachedRaw);
       if (Date.now() - parsed.ts < 900000) {
         mode = parsed.mode;
+        currentTemp = parsed.temp;
       }
     }
     if (!cachedRaw || Date.now() - JSON.parse(cachedRaw).ts >= 900000) {
@@ -348,13 +379,16 @@ async function initWeatherParticles() {
       const data = await res.json();
       if (data && data.current) {
         const c = data.current;
+        currentTemp = c.temperature_2m;
         mode = classifyWeatherEffect(c.weather_code, c.wind_speed_10m, c.temperature_2m, c.is_day);
-        sessionStorage.setItem('zenon_weather_mode_v3', JSON.stringify({ mode, ts: Date.now() }));
+        sessionStorage.setItem('zenon_weather_mode_v4', JSON.stringify({ mode, temp: currentTemp, ts: Date.now() }));
       }
     }
   } catch (e) {
     mode = 'clear';
   }
+
+  updateWeatherBadge(mode, currentTemp);
 
   const clouds = [];
   const fogLayers = [];
