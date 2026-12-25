@@ -1,5 +1,4 @@
 @import url('./fonts.css');
-@import url('https://googleapis.com');
 
 :root {
   --bg-base: #07050c;
@@ -9,10 +8,10 @@
   --text-emerald: #b589d6;
   --sidebar-btn: #160e26;
   --heart-light: #c96bff;
-  --font-en-body: 'Monospace Custom', monospace;
+  --font-en-body: 'JetBrains Mono', 'Monospace Custom', monospace;
   --font-en-head: 'Creepster', 'Horror Display', sans-serif;
-  --font-ar-body: 'Pt Bold Broken', sans-serif;
-  --font-ar-head: 'Ff Bouya Messy', sans-serif;
+  --font-ar-body: 'Lemonada', 'Pt Bold Broken', sans-serif;
+  --font-ar-head: 'Aref Ruqaa Ink', 'Ff Bouya Messy', sans-serif;
 }
 
 * {
@@ -103,7 +102,7 @@ html[dir="rtl"] .card-title {
 
 .topbar-name {
   color: var(--heading-purple);
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 2px;
@@ -634,7 +633,7 @@ html[dir="rtl"] .card-title {
   gap: 8px;
   color: var(--heading-purple);
   text-decoration: none;
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
 }
 
 .pulse-heart {
@@ -651,7 +650,7 @@ html[dir="rtl"] .card-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Monospace Custom', monospace;
+  font-family: 'JetBrains Mono', 'Monospace Custom', monospace;
 }
 
 .footer-brand img {
