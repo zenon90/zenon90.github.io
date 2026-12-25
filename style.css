@@ -1,4 +1,5 @@
 @import url('./fonts.css');
+@import url('https://googleapis.com');
 
 :root {
   --bg-base: #07050c;
@@ -9,7 +10,7 @@
   --sidebar-btn: #160e26;
   --heart-light: #c96bff;
   --font-en-body: 'Monospace Custom', monospace;
-  --font-en-head: 'Horror Display', sans-serif;
+  --font-en-head: 'Creepster', 'Horror Display', sans-serif;
   --font-ar-body: 'Pt Bold Broken', sans-serif;
   --font-ar-head: 'Ff Bouya Messy', sans-serif;
 }
@@ -57,7 +58,7 @@ html[dir="rtl"] body {
 h1, h2, h3, h4, .section-title, .card-title {
   color: var(--heading-purple);
   font-family: var(--font-en-head);
-  letter-spacing: 0.5px;
+  letter-spacing: 1.5px;
 }
 
 html[dir="rtl"] h1,
