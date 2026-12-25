@@ -9,19 +9,6 @@
 </head>
 <body data-depth="0">
   <main class="main-container">
-    <p class="hero-bio" data-i18n="hero_bio">Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.</p>
-    
-      <a class="more-about-link" href="./about/" data-i18n="hero_more_about">More about me</a>
-  </div>
-    <div class="battery-cap"></div>
-        </div>
-        <span id="batteryText" data-i18n="battery_updating">Updating ...</span>
-      </div>
-
-      <div class="battery-pill" id="weatherPill">
-        <span id="weatherIconSlot"></span>
-        <span id="weatherTempText">--°C</span>
-      </div>
     <div class="hero-wrapper">
       <div class="flip-container">
         <div class="flip-inner" id="heroFlipInner">
@@ -37,6 +24,27 @@
       </div>
 
       <h1 class="hero-title">zenon</h1>
+
+      <div class="battery-pill">
+        <div class="battery-icon-box">
+          <div class="battery-shell">
+            <div class="battery-fill" id="batteryFill" style="width: 0%;"></div>
+            <div class="battery-bolt" id="batteryBolt"></div>
+          </div>
+          <div class="battery-cap"></div>
+        </div>
+        <span id="batteryText" data-i18n="battery_updating">Updating ...</span>
+      </div>
+
+      <div class="battery-pill" id="weatherPill">
+        <span id="weatherIconSlot"></span>
+        <span id="weatherTempText">--°C</span>
+      </div>
+
+      <p class="hero-bio" data-i18n="hero_bio">Software developer, 17 years old, Egyptian, learned 20 programming languages, Muslim.</p>
+
+      <a class="more-about-link" href="./about/" data-i18n="hero_more_about">More about me</a>
+    </div>
   </main>
   <script src="./app.js?v=9"></script>
 </body>
