@@ -335,7 +335,7 @@ async function initWeatherParticles() {
 
   let mode = 'clear';
   try {
-    const cachedRaw = sessionStorage.getItem('zenon_weather_mode_v2');
+    const cachedRaw = sessionStorage.getItem('zenon_weather_mode_v3');
     if (cachedRaw) {
       const parsed = JSON.parse(cachedRaw);
       if (Date.now() - parsed.ts < 900000) {
@@ -349,7 +349,7 @@ async function initWeatherParticles() {
       if (data && data.current) {
         const c = data.current;
         mode = classifyWeatherEffect(c.weather_code, c.wind_speed_10m, c.temperature_2m, c.is_day);
-        sessionStorage.setItem('zenon_weather_mode_v2', JSON.stringify({ mode, ts: Date.now() }));
+        sessionStorage.setItem('zenon_weather_mode_v3', JSON.stringify({ mode, ts: Date.now() }));
       }
     }
   } catch (e) {
@@ -361,23 +361,23 @@ async function initWeatherParticles() {
   const particles = [];
 
   if (mode === 'mist') {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 8; i++) {
       clouds.push({
-        x: Math.random() * width,
-        y: 68 + Math.random() * 85,
-        scale: 0.75 + Math.random() * 0.65,
-        vx: 0.22 + Math.random() * 0.28,
-        alpha: 0.14 + Math.random() * 0.08
+        x: (width / 7) * i - 60,
+        y: 66 + Math.random() * 115,
+        scale: 1.15 + Math.random() * 0.75,
+        vx: 0.28 + Math.random() * 0.32,
+        alpha: 0.28 + Math.random() * 0.12
       });
     }
-    for (let j = 0; j < 6; j++) {
+    for (let j = 0; j < 11; j++) {
       fogLayers.push({
         x: Math.random() * width,
-        y: (height / 6) * j + 40,
-        rx: 220 + Math.random() * 180,
-        ry: 45 + Math.random() * 35,
-        vx: (j % 2 === 0 ? 1 : -1) * (0.25 + Math.random() * 0.3),
-        alpha: 0.055 + Math.random() * 0.035
+        y: (height / 10) * j + 30,
+        rx: 280 + Math.random() * 220,
+        ry: 65 + Math.random() * 45,
+        vx: (j % 2 === 0 ? 1 : -1) * (0.32 + Math.random() * 0.35),
+        alpha: 0.12 + Math.random() * 0.06
       });
     }
   } else {
@@ -401,16 +401,16 @@ async function initWeatherParticles() {
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.scale(c.scale, c.scale);
-    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, 110);
-    grad.addColorStop(0, `rgba(169, 41, 255, ${c.alpha})`);
-    grad.addColorStop(0.55, `rgba(115, 25, 180, ${c.alpha * 0.65})`);
+    const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 135);
+    grad.addColorStop(0, `rgba(195, 90, 255, ${c.alpha})`);
+    grad.addColorStop(0.55, `rgba(140, 40, 210, ${c.alpha * 0.72})`);
     grad.addColorStop(1, 'rgba(73, 0, 122, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(-45, 6, 36, 0, Math.PI * 2);
-    ctx.arc(-10, -8, 48, 0, Math.PI * 2);
-    ctx.arc(32, -4, 42, 0, Math.PI * 2);
-    ctx.arc(64, 10, 30, 0, Math.PI * 2);
+    ctx.arc(-55, 8, 44, 0, Math.PI * 2);
+    ctx.arc(-12, -10, 58, 0, Math.PI * 2);
+    ctx.arc(38, -5, 50, 0, Math.PI * 2);
+    ctx.arc(76, 12, 36, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   };
@@ -419,9 +419,9 @@ async function initWeatherParticles() {
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.scale(1, f.ry / f.rx);
-    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, f.rx);
-    grad.addColorStop(0, `rgba(169, 41, 255, ${f.alpha})`);
-    grad.addColorStop(0.6, `rgba(110, 20, 175, ${f.alpha * 0.5})`);
+    const grad = ctx.createRadialGradient(0, 0, 15, 0, 0, f.rx);
+    grad.addColorStop(0, `rgba(185, 75, 255, ${f.alpha})`);
+    grad.addColorStop(0.6, `rgba(125, 30, 195, ${f.alpha * 0.6})`);
     grad.addColorStop(1, 'rgba(73, 0, 122, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -454,9 +454,9 @@ async function initWeatherParticles() {
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
         c.x += c.vx;
-        if (c.x - 130 > width) {
-          c.x = -130;
-          c.y = 68 + Math.random() * 85;
+        if (c.x - 160 > width) {
+          c.x = -160;
+          c.y = 66 + Math.random() * 115;
         }
         drawCloudShape(c);
       }
