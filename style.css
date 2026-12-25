@@ -9,8 +9,8 @@
   --heart-light: #d580ff;
   --font-en-body: 'JetBrains Mono', 'Courier New', monospace;
   --font-en-head: 'Creepster', cursive, sans-serif;
-  --font-ar-body: 'Cairo', Tahoma, Arial, sans-serif;
-  --font-ar-head: 'Rakkas', cursive, sans-serif;
+  --font-ar-body: 'Noto Naskh Arabic', Tahoma, Arial, sans-serif;
+  --font-ar-head: 'Rubik Wet Paint', cursive, sans-serif;
 }
 
 * {
@@ -74,6 +74,7 @@ html[dir="rtl"] h4,
 html[dir="rtl"] .section-title,
 html[dir="rtl"] .card-title {
   font-family: var(--font-ar-head);
+  font-weight: 400;
   letter-spacing: 0.4px;
 }
 

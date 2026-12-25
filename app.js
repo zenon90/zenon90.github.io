@@ -335,7 +335,7 @@ async function initWeatherParticles() {
 
   let mode = 'clear';
   try {
-    const cachedRaw = sessionStorage.getItem('zenon_weather_mode');
+    const cachedRaw = sessionStorage.getItem('zenon_weather_mode_v2');
     if (cachedRaw) {
       const parsed = JSON.parse(cachedRaw);
       if (Date.now() - parsed.ts < 900000) {
@@ -349,29 +349,86 @@ async function initWeatherParticles() {
       if (data && data.current) {
         const c = data.current;
         mode = classifyWeatherEffect(c.weather_code, c.wind_speed_10m, c.temperature_2m, c.is_day);
-        sessionStorage.setItem('zenon_weather_mode', JSON.stringify({ mode, ts: Date.now() }));
+        sessionStorage.setItem('zenon_weather_mode_v2', JSON.stringify({ mode, ts: Date.now() }));
       }
     }
   } catch (e) {
     mode = 'clear';
   }
 
-  const countMap = { rain: 55, snow: 42, wind: 36, mist: 26, night: 34, clear: 30 };
-  const total = countMap[mode] || 30;
+  const clouds = [];
+  const fogLayers = [];
   const particles = [];
 
-  for (let i = 0; i < total; i++) {
-    particles.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: mode === 'mist' ? (3 + Math.random() * 4) : (1.5 + Math.random() * 2.5),
-      vx: mode === 'wind' ? (2.5 + Math.random() * 2.5) : (mode === 'rain' ? -0.6 : (-0.35 + Math.random() * 0.7)),
-      vy: mode === 'rain' ? (5.5 + Math.random() * 4) : (mode === 'snow' ? (0.8 + Math.random() * 1.1) : (mode === 'clear' ? (-0.25 - Math.random() * 0.45) : (0.15 + Math.random() * 0.35))),
-      alpha: 0.25 + Math.random() * 0.55,
-      angle: Math.random() * Math.PI * 2,
-      spin: -0.02 + Math.random() * 0.04
-    });
+  if (mode === 'mist') {
+    for (let i = 0; i < 5; i++) {
+      clouds.push({
+        x: Math.random() * width,
+        y: 68 + Math.random() * 85,
+        scale: 0.75 + Math.random() * 0.65,
+        vx: 0.22 + Math.random() * 0.28,
+        alpha: 0.14 + Math.random() * 0.08
+      });
+    }
+    for (let j = 0; j < 6; j++) {
+      fogLayers.push({
+        x: Math.random() * width,
+        y: (height / 6) * j + 40,
+        rx: 220 + Math.random() * 180,
+        ry: 45 + Math.random() * 35,
+        vx: (j % 2 === 0 ? 1 : -1) * (0.25 + Math.random() * 0.3),
+        alpha: 0.055 + Math.random() * 0.035
+      });
+    }
+  } else {
+    const countMap = { rain: 55, snow: 42, wind: 36, night: 34, clear: 30 };
+    const total = countMap[mode] || 30;
+    for (let i = 0; i < total; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1.5 + Math.random() * 2.5,
+        vx: mode === 'wind' ? (2.5 + Math.random() * 2.5) : (mode === 'rain' ? -0.6 : (-0.35 + Math.random() * 0.7)),
+        vy: mode === 'rain' ? (5.5 + Math.random() * 4) : (mode === 'snow' ? (0.8 + Math.random() * 1.1) : (mode === 'clear' ? (-0.25 - Math.random() * 0.45) : (0.15 + Math.random() * 0.35))),
+        alpha: 0.25 + Math.random() * 0.55,
+        angle: Math.random() * Math.PI * 2,
+        spin: -0.02 + Math.random() * 0.04
+      });
+    }
   }
+
+  const drawCloudShape = (c) => {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(c.scale, c.scale);
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, 110);
+    grad.addColorStop(0, `rgba(169, 41, 255, ${c.alpha})`);
+    grad.addColorStop(0.55, `rgba(115, 25, 180, ${c.alpha * 0.65})`);
+    grad.addColorStop(1, 'rgba(73, 0, 122, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(-45, 6, 36, 0, Math.PI * 2);
+    ctx.arc(-10, -8, 48, 0, Math.PI * 2);
+    ctx.arc(32, -4, 42, 0, Math.PI * 2);
+    ctx.arc(64, 10, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  const drawFogWisp = (f) => {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.scale(1, f.ry / f.rx);
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, f.rx);
+    grad.addColorStop(0, `rgba(169, 41, 255, ${f.alpha})`);
+    grad.addColorStop(0.6, `rgba(110, 20, 175, ${f.alpha * 0.5})`);
+    grad.addColorStop(1, 'rgba(73, 0, 122, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, f.rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
 
   const drawSnowCrystal = (x, y, r) => {
     ctx.beginPath();
@@ -385,13 +442,35 @@ async function initWeatherParticles() {
 
   function animate() {
     ctx.clearRect(0, 0, width, height);
+
+    if (mode === 'mist') {
+      for (let j = 0; j < fogLayers.length; j++) {
+        const f = fogLayers[j];
+        f.x += f.vx;
+        if (f.x - f.rx > width) f.x = -f.rx;
+        if (f.x + f.rx < 0) f.x = width + f.rx;
+        drawFogWisp(f);
+      }
+      for (let i = 0; i < clouds.length; i++) {
+        const c = clouds[i];
+        c.x += c.vx;
+        if (c.x - 130 > width) {
+          c.x = -130;
+          c.y = 68 + Math.random() * 85;
+        }
+        drawCloudShape(c);
+      }
+      requestAnimationFrame(animate);
+      return;
+    }
+
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
       p.angle += p.spin;
 
-      if (mode === 'snow' || mode === 'mist') {
+      if (mode === 'snow') {
         p.x += Math.sin(p.angle) * 0.35;
       }
 
@@ -424,11 +503,6 @@ async function initWeatherParticles() {
         ctx.fillStyle = `rgba(181, 137, 214, ${p.alpha * 0.85})`;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, p.r * 2.2, p.r * 0.7, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (mode === 'mist') {
-        ctx.fillStyle = `rgba(169, 41, 255, ${p.alpha * 0.3})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2);
         ctx.fill();
       } else if (mode === 'night') {
         const pulse = 0.5 + 0.5 * Math.sin(p.angle * 2);
