@@ -1,5 +1,7 @@
 const FIREBASE_DB_URL = 'https://zenon90-ebeb1-default-rtdb.firebaseio.com';
 const DISCORD_USER_ID = '1566450003562598551';
+const WEATHER_LAT = 29.9031;
+const WEATHER_LON = 31.2611;
 
 const ICONS = {
   menu: '<svg class="neon-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
@@ -293,6 +295,158 @@ function subscribeFirebaseStream(path, onUpdate) {
   poll();
   const id = setInterval(poll, 3000);
   return () => clearInterval(id);
+}
+
+function classifyWeatherEffect(code, windSpeed, temp, isDay) {
+  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86) || temp <= 3) {
+    return 'snow';
+  }
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99)) {
+    return 'rain';
+  }
+  if (windSpeed >= 24) {
+    return 'wind';
+  }
+  if (code === 45 || code === 48 || code === 2 || code === 3) {
+    return 'mist';
+  }
+  if (isDay === 0) {
+    return 'night';
+  }
+  return 'clear';
+}
+
+async function initWeatherParticles() {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'zenonWeatherCanvas';
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;';
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width = 0;
+  let height = 0;
+
+  const resize = () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  let mode = 'clear';
+  try {
+    const cachedRaw = sessionStorage.getItem('zenon_weather_mode');
+    if (cachedRaw) {
+      const parsed = JSON.parse(cachedRaw);
+      if (Date.now() - parsed.ts < 900000) {
+        mode = parsed.mode;
+      }
+    }
+    if (!cachedRaw || Date.now() - JSON.parse(cachedRaw).ts >= 900000) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,is_day,weather_code,wind_speed_10m`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.current) {
+        const c = data.current;
+        mode = classifyWeatherEffect(c.weather_code, c.wind_speed_10m, c.temperature_2m, c.is_day);
+        sessionStorage.setItem('zenon_weather_mode', JSON.stringify({ mode, ts: Date.now() }));
+      }
+    }
+  } catch (e) {
+    mode = 'clear';
+  }
+
+  const countMap = { rain: 55, snow: 42, wind: 36, mist: 26, night: 34, clear: 30 };
+  const total = countMap[mode] || 30;
+  const particles = [];
+
+  for (let i = 0; i < total; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: mode === 'mist' ? (3 + Math.random() * 4) : (1.5 + Math.random() * 2.5),
+      vx: mode === 'wind' ? (2.5 + Math.random() * 2.5) : (mode === 'rain' ? -0.6 : (-0.35 + Math.random() * 0.7)),
+      vy: mode === 'rain' ? (5.5 + Math.random() * 4) : (mode === 'snow' ? (0.8 + Math.random() * 1.1) : (mode === 'clear' ? (-0.25 - Math.random() * 0.45) : (0.15 + Math.random() * 0.35))),
+      alpha: 0.25 + Math.random() * 0.55,
+      angle: Math.random() * Math.PI * 2,
+      spin: -0.02 + Math.random() * 0.04
+    });
+  }
+
+  const drawSnowCrystal = (x, y, r) => {
+    ctx.beginPath();
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI) / 3;
+      ctx.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r);
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    ctx.stroke();
+  };
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.angle += p.spin;
+
+      if (mode === 'snow' || mode === 'mist') {
+        p.x += Math.sin(p.angle) * 0.35;
+      }
+
+      if (p.y > height + 15) {
+        p.y = -10;
+        p.x = Math.random() * width;
+      } else if (p.y < -15) {
+        p.y = height + 10;
+        p.x = Math.random() * width;
+      }
+      if (p.x > width + 15) p.x = -10;
+      if (p.x < -15) p.x = width + 10;
+
+      if (mode === 'rain') {
+        ctx.strokeStyle = `rgba(181, 137, 214, ${p.alpha})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - 1.5, p.y + 11);
+        ctx.stroke();
+      } else if (mode === 'snow') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.strokeStyle = `rgba(213, 128, 255, ${p.alpha})`;
+        ctx.lineWidth = 1.1;
+        drawSnowCrystal(0, 0, p.r + 2.2);
+        ctx.restore();
+      } else if (mode === 'wind') {
+        ctx.fillStyle = `rgba(181, 137, 214, ${p.alpha * 0.85})`;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r * 2.2, p.r * 0.7, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (mode === 'mist') {
+        ctx.fillStyle = `rgba(169, 41, 255, ${p.alpha * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (mode === 'night') {
+        const pulse = 0.5 + 0.5 * Math.sin(p.angle * 2);
+        ctx.fillStyle = `rgba(213, 128, 255, ${p.alpha * pulse})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(169, 41, 255, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
 }
 
 function renderShell() {
@@ -602,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyBackgroundFix();
   ensureFavicon();
   renderShell();
+  initWeatherParticles();
   const boltSlot = document.getElementById('batteryBolt');
   if (boltSlot) boltSlot.innerHTML = ICONS.bolt;
   applyLanguage(getCurrentLang());
