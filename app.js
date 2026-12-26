@@ -5,7 +5,7 @@ const ICONS = {
   menu: '<svg class="neon-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
   close: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   home: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-  about: '<svg class="neon-icon+" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>',
+  about: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>',
   coding: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
   works: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   blog: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>',
@@ -512,11 +512,11 @@ function initWeatherAtmosphere() {
     sunWavePhase += 0.018;
     const progress = getSolarProgress();
 
-    const startX = width - 22;
-    const endX = 22;
+    const startX = width - 14;
+    const endX = 14;
     const sunX = startX - progress * (startX - endX);
     const arcLift = Math.sin(progress * Math.PI) * 14;
-    const sunY = 6 - arcLift * 0.3;
+    const sunY = -4 - arcLift * 0.3;
 
     ctx.save();
 
@@ -586,23 +586,23 @@ function initWeatherAtmosphere() {
       ctx.fill();
     }
 
-    const haloGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 72);
-    haloGrad.addColorStop(0, 'rgba(235, 165, 255, 0.78)');
-    haloGrad.addColorStop(0.45, 'rgba(186, 65, 255, 0.38)');
-    haloGrad.addColorStop(0.8, 'rgba(130, 20, 210, 0.12)');
+    const haloGrad = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 54);
+    haloGrad.addColorStop(0, 'rgba(235, 165, 255, 0.72)');
+    haloGrad.addColorStop(0.45, 'rgba(186, 65, 255, 0.34)');
+    haloGrad.addColorStop(0.8, 'rgba(130, 20, 210, 0.1)');
     haloGrad.addColorStop(1, 'rgba(73, 0, 122, 0)');
     ctx.fillStyle = haloGrad;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, 72, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, 54, 0, Math.PI * 2);
     ctx.fill();
 
-    const coreGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 31);
+    const coreGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 20);
     coreGrad.addColorStop(0, 'rgba(248, 215, 255, 0.96)');
-    coreGrad.addColorStop(0.65, 'rgba(195, 80, 255, 0.88)');
+    coreGrad.addColorStop(0.65, 'rgba(195, 80, 255, 0.85)');
     coreGrad.addColorStop(1, 'rgba(169, 41, 255, 0)');
     ctx.fillStyle = coreGrad;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, 31, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
