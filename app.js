@@ -1,4 +1,4 @@
-const FIREBASE_DB_URL = 'https://zenon90-ebeb1-default-rtdb.firebaseio.com';
+const FIREBASE_DB_URL = 'https://elite-20b16-default-rtdb.firebaseio.com';
 const DISCORD_USER_ID = '1566450003562598551';
 
 const ICONS = {
