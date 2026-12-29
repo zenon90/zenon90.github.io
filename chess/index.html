@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zenon | Chess.com</title>
+  <link rel="icon" type="image/svg+xml" href="../logo.svg">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .chess-profile-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .chess-cover {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-bottom: 2px solid #49007A;
+      display: block;
+    }
+    .chess-avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: -48px auto 12px;
+    }
+    .chess-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #49007A;
+      background-color: #D8D8E9;
+      display: block;
+    }
+    .chess-status-dot {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #A929FF;
+      border: 3px solid #D8D8E9;
+      transition: background-color 0.3s ease;
+    }
+    .chess-status-dot.online {
+      background-color: #00C853;
+    }
+    .chess-info {
+      padding: 0 20px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .chess-name {
+      font-family: 'Horror Display', sans-serif;
+      color: #A929FF;
+      font-size: 1.7rem;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+    .chess-bio {
+      font-family: 'JetBrains Mono', monospace;
+      color: #00998A;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .chess-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .chess-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border: 2px solid #49007A;
+      border-radius: 12px;
+      background-color: rgba(169, 41, 255, 0.1);
+      color: #A929FF;
+      text-decoration: none;
+      font-family: 'PT Bold Broken', sans-serif;
+      font-size: 0.95rem;
+      text-align: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .chess-btn:hover {
+      background-color: #49007A;
+      color: #D8D8E9;
+      transform: translateY(-2px);
+    }
+    .chess-presence-text {
+      font-family: 'PT Bold Broken', sans-serif;
+      color: #00998A;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+    .chess-nav-card {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 150px;
+      cursor: pointer;
+    }
+    .chess-nav-card h2 {
+      font-family: 'FF Bouya Messy', sans-serif;
+      color: #A929FF;
+      font-size: 1.5rem;
+      margin: 0 0 8px;
+    }
+    .chess-nav-card p {
+      font-family: 'PT Bold Broken', sans-serif;
+      color: #00998A;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a href="https://zenon90.github.io" class="brand-link" aria-label="zenon">
+      <img src="../logo.png" alt="zenon" class="top-logo">
+    </a>
+    <div class="top-title">zenon</div>
+    <button id="menu-toggle" class="menu-btn" aria-label="القائمة">☰</button>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <nav class="sidebar-nav">
+      <a href="../index.html">الرئيسية</a>
+      <a href="../about.html">من أنا</a>
+      <a href="../coding.html">البرمجة</a>
+      <a href="../projects.html">المشاريع</a>
+      <a href="../blog.html">المدونة</a>
+      <a href="../discord.html">ديسكورد</a>
+      <a href="../whatsapp.html">واتساب</a>
+      <a href="index.html">الشطرنج</a>
+      <a href="../contact.html">تواصل</a>
+      <a href="../follow.html">تابعني</a>
+    </nav>
+  </aside>
+
+  <main class="bento-grid">
+    <section class="bento-card chess-profile-card">
+      <img src="chess1.png" alt="غلاف الملف الشخصي" class="chess-cover">
+      <div class="chess-avatar-wrap">
+        <img src="chess2.png" alt="Zenon" class="chess-avatar">
+        <span id="chess-status-dot" class="chess-status-dot"></span>
+      </div>
+      <div class="chess-info">
+        <h1 class="chess-name">Zenon</h1>
+        <p class="chess-bio">Be the best or die trying .</p>
+        <div class="chess-actions">
+          <a href="https://www.chess.com/member/zenon_90x" target="_blank" rel="noopener noreferrer" class="chess-btn">ارسال طلب صداقه</a>
+          <a href="https://www.chess.com/member/zenon_90x" target="_blank" rel="noopener noreferrer" class="chess-btn">منافسة</a>
+        </div>
+        <div id="chess-status-text" class="chess-presence-text">اخر ظهور --:--</div>
+      </div>
+    </section>
+
+    <a href="matches.html" class="bento-card chess-nav-card">
+      <h2>المنافسات 2027</h2>
+      <p>سجل المباريات والنتائج</p>
+    </a>
+
+    <a href="https://www.tiktok.com/@zenon.90x?_r=1&_t=ZS-9CRMf00HduY" target="_blank" rel="noopener noreferrer" class="bento-card chess-nav-card">
+      <h2>الفيديوهات</h2>
+      <p>مقاطع الشطرنج على تيك توك</p>
+    </a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-made">
+      made fully by hand with zero AI-generated code
+      <a href="https://zenon90.github.io/no.ai" class="pulse-heart" aria-label="no ai">♥</a>
+    </div>
+    <div class="footer-brand">
+      <img src="../logo.png" alt="zenon" class="footer-logo">
+      <span>zenon90.github.io</span>
+    </div>
+    <div class="footer-copy">zenon 90 © 2026 - 2027</div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="../app.js"></script>
+  <script>
+    (function () {
+      const dotEl = document.getElementById('chess-status-dot');
+      const textEl = document.getElementById('chess-status-text');
+
+      function formatOfflineTime(rawTime) {
+        if (!rawTime) return 'غير معروف';
+        const parsed = new Date(rawTime);
+        if (!isNaN(parsed.getTime())) {
+          return parsed.toLocaleTimeString('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+        return String(rawTime);
+      }
+
+      function renderChessPresence(data) {
+        if (!data) {
+          dotEl.classList.remove('online');
+          textEl.textContent = 'اخر ظهور غير متوفر';
+          return;
+        }
+        const isOnline =
+          data.online === true ||
+          data.status === 'online' ||
+          data.connected === true;
+
+        if (isOnline) {
+          dotEl.classList.add('online');
+          textEl.textContent = 'متصل الآن';
+        } else {
+          dotEl.classList.remove('online');
+          const lastTime = data.lastSeen || data.disconnectedAt || data.time || data.updatedAt;
+          textEl.textContent = 'اخر ظهور ' + formatOfflineTime(lastTime);
+        }
+      }
+
+      function initChessListener() {
+        if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
+          const db = firebase.database();
+          db.ref('chessStatus').on('value', function (snapshot) {
+            renderChessPresence(snapshot.val());
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initChessListener);
+      } else {
+        initChessListener();
+      }
+    })();
+  </script>
+</body>
+</html>
