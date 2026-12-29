@@ -215,7 +215,7 @@ async function translateDynamicNodes(lang) {
   for (const node of nodes) {
     const original = node.getAttribute('data-original-text') || node.textContent.trim();
     node.setAttribute('data-original-text', original);
-    const isArabic = /[؀-ۿ]/.test(original);
+    const isArabic = /[\u0600-\u06FF]/.test(original);
     if ((lang === 'en' && isArabic) || (lang === 'ar' && !isArabic)) {
       node.textContent = await autoTranslateText(original, lang);
     } else {
@@ -424,7 +424,7 @@ function initWeatherAtmosphere() {
   let height = 0;
   let mode = 'mist';
   let particles = [];
-  let mistScrollX = 0;
+  let clouds = [];
   let sunWavePhase = 0;
   let sunriseMs = null;
   let sunsetMs = null;
@@ -468,11 +468,40 @@ function initWeatherAtmosphere() {
     return isDay ? 'clear' : 'night';
   };
 
+  const createCloudCluster = (initialX) => {
+    const scale = 0.85 + Math.random() * 0.7;
+    const baseWidth = 220 * scale;
+    const puffs = [
+      { dx: -baseWidth * 0.28, dy: 8 * scale, r: 44 * scale },
+      { dx: -baseWidth * 0.1, dy: -12 * scale, r: 58 * scale },
+      { dx: baseWidth * 0.12, dy: -8 * scale, r: 52 * scale },
+      { dx: baseWidth * 0.3, dy: 10 * scale, r: 40 * scale },
+      { dx: 0, dy: 14 * scale, r: 48 * scale }
+    ];
+    return {
+      x: initialX,
+      y: 45 + Math.random() * (height * 0.78),
+      vx: 0.35 + Math.random() * 0.45,
+      width: baseWidth,
+      puffs
+    };
+  };
+
   const buildParticles = (newMode) => {
     mode = newMode;
     particles = [];
+    clouds = [];
 
-    if (mode === 'mist' || mode === 'clear') {
+    if (mode === 'clear') {
+      return;
+    }
+
+    if (mode === 'mist') {
+      const cloudCount = Math.max(7, Math.ceil(width / 190));
+      for (let i = 0; i < cloudCount; i++) {
+        const startX = -180 + (i / cloudCount) * (width + 360) + (Math.random() - 0.5) * 90;
+        clouds.push(createCloudCluster(startX));
+      }
       return;
     }
 
@@ -608,37 +637,31 @@ function initWeatherAtmosphere() {
     ctx.restore();
   };
 
-  const drawFullMist = () => {
-    mistScrollX = (mistScrollX + 0.32) % width;
-
+  const drawCloudyWhiteClouds = () => {
     ctx.save();
-    ctx.fillStyle = 'rgba(182, 162, 208, 0.65)';
-    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 0.25;
 
-    const bandHeight = height / 4;
-    for (let row = 0; row < 5; row++) {
-      const yCenter = row * bandHeight;
-      const offset = (mistScrollX * (1 + (row % 2) * 0.35)) % width;
+    for (const cloud of clouds) {
+      cloud.x += cloud.vx;
+      if (cloud.x - cloud.width > width + 140) {
+        cloud.x = -cloud.width - 140;
+        cloud.y = 45 + Math.random() * (height * 0.78);
+      }
 
-      for (let tile = -1; tile <= 1; tile++) {
-        const xCenter = tile * width + offset + width * 0.5;
-        const rx = width * 0.75;
-        const ry = bandHeight * 0.95;
-
-        ctx.save();
-        ctx.translate(xCenter, yCenter);
-        ctx.scale(1, ry / rx);
-        const fogGrad = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
-        fogGrad.addColorStop(0, 'rgba(218, 204, 236, 0.32)');
-        fogGrad.addColorStop(0.55, 'rgba(195, 175, 222, 0.16)');
-        fogGrad.addColorStop(1, 'rgba(182, 162, 208, 0)');
-        ctx.fillStyle = fogGrad;
+      for (const puff of cloud.puffs) {
+        const px = cloud.x + puff.dx;
+        const py = cloud.y + puff.dy;
+        const grad = ctx.createRadialGradient(px, py - puff.r * 0.15, puff.r * 0.15, px, py, puff.r);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        grad.addColorStop(0.65, 'rgba(250, 250, 255, 0.85)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.arc(px, py, puff.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
     }
+
     ctx.restore();
   };
 
@@ -646,30 +669,30 @@ function initWeatherAtmosphere() {
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.angle);
-    ctx.strokeStyle = `rgba(213, 128, 255, ${p.alpha})`;
-    ctx.lineWidth = 1.2;
-    for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = `rgba(255, 255, 255, ${p.alpha})`;
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 6; i++) {
       ctx.rotate(Math.PI / 3);
       ctx.beginPath();
-      ctx.moveTo(-p.r, 0);
-      ctx.lineTo(p.r, 0);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, p.r * 2.2);
       ctx.stroke();
     }
     ctx.restore();
   };
 
-  const animate = () => {
+  const draw = () => {
     ctx.clearRect(0, 0, width, height);
 
     if (mode === 'clear') {
       drawPurpleSunAndFlowingWaves();
-      requestAnimationFrame(animate);
+      requestAnimationFrame(draw);
       return;
     }
 
     if (mode === 'mist') {
-      drawFullMist();
-      requestAnimationFrame(animate);
+      drawCloudyWhiteClouds();
+      requestAnimationFrame(draw);
       return;
     }
 
@@ -677,278 +700,241 @@ function initWeatherAtmosphere() {
       p.x += p.vx;
       p.y += p.vy;
       p.angle += p.spin;
-
-      if (p.y > height + 20) {
-        p.y = -15;
-        p.x = Math.random() * width;
-      } else if (p.y < -20) {
-        p.y = height + 15;
+      if (p.x > width + 40) p.x = -40;
+      if (p.x < -40) p.x = width + 40;
+      if (p.y > height + 40) {
+        p.y = -30;
         p.x = Math.random() * width;
       }
-      if (p.x > width + 20) p.x = -15;
-      if (p.x < -20) p.x = width + 15;
 
-      if (mode === 'rain') {
+      if (mode === 'snow') {
+        drawSnowflake(p);
+      } else if (mode === 'rain') {
         ctx.strokeStyle = `rgba(169, 41, 255, ${p.alpha})`;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - 2.5, p.y + 11);
+        ctx.lineTo(p.x - 2, p.y + 11);
         ctx.stroke();
-      } else if (mode === 'snow') {
-        drawSnowflake(p);
+      } else if (mode === 'wind') {
+        ctx.strokeStyle = `rgba(0, 153, 138, ${p.alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.quadraticCurveTo(p.x + 15, p.y - 5, p.x + 30, p.y);
+        ctx.stroke();
       } else {
-        const pulse = mode === 'night' ? 0.5 + 0.5 * Math.sin(p.angle * 3) : 1;
-        ctx.fillStyle = `rgba(201, 107, 255, ${p.alpha * pulse})`;
+        ctx.fillStyle = `rgba(210, 160, 255, ${p.alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
-    requestAnimationFrame(animate);
+    requestAnimationFrame(draw);
   };
-
-  const cachedMode = localStorage.getItem('zenon_weather_mode_v4') || 'mist';
-  const cachedTemp = localStorage.getItem('zenon_weather_temp_v4');
-  const cachedSunrise = localStorage.getItem('zenon_weather_sunrise_v4');
-  const cachedSunset = localStorage.getItem('zenon_weather_sunset_v4');
-  if (cachedSunrise) sunriseMs = Number(cachedSunrise);
-  if (cachedSunset) sunsetMs = Number(cachedSunset);
-
-  buildParticles(cachedMode);
-  updateWeatherPillUI(cachedTemp ? Number(cachedTemp) : null, cachedMode);
-  animate();
 
   const syncWeather = async () => {
     try {
-      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=29.9000&longitude=31.2667&current_weather=true&daily=sunrise,sunset&timezone=Africa%2FCairo&forecast_days=1');
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=29.9008&longitude=31.2692&current_weather=true&daily=sunrise,sunset&timezone=Africa%2FCairo';
+      const res = await fetch(url);
       const data = await res.json();
-      if (data && data.daily && Array.isArray(data.daily.sunrise) && Array.isArray(data.daily.sunset)) {
-        const sr = Date.parse(data.daily.sunrise[0]);
-        const ss = Date.parse(data.daily.sunset[0]);
-        if (!isNaN(sr) && !isNaN(ss)) {
-          sunriseMs = sr;
-          sunsetMs = ss;
-          localStorage.setItem('zenon_weather_sunrise_v4', String(sr));
-          localStorage.setItem('zenon_weather_sunset_v4', String(ss));
-        }
+      if (data && data.daily && data.daily.sunrise && data.daily.sunrise[0]) {
+        sunriseMs = new Date(data.daily.sunrise[0]).getTime();
+      }
+      if (data && data.daily && data.daily.sunset && data.daily.sunset[0]) {
+        sunsetMs = new Date(data.daily.sunset[0]).getTime();
       }
       if (data && data.current_weather) {
-        const cw = data.current_weather;
-        const nextMode = resolveWeatherMode(cw);
-        localStorage.setItem('zenon_weather_mode_v4', nextMode);
-        localStorage.setItem('zenon_weather_temp_v4', String(cw.temperature));
-        updateWeatherPillUI(Number(cw.temperature), nextMode);
-        if (nextMode !== mode) {
-          buildParticles(nextMode);
-        }
+        const nextMode = resolveWeatherMode(data.current_weather);
+        buildParticles(nextMode);
+        updateWeatherPillUI(data.current_weather.temperature, nextMode);
+      } else {
+        buildParticles('mist');
       }
-    } catch (e) {}
+    } catch (e) {
+      buildParticles('mist');
+    }
   };
 
   syncWeather();
+  draw();
   setInterval(syncWeather, 900000);
 }
 
-function initBirthdayCountdown() {
-  const dEl = document.getElementById('cdDays');
-  const hEl = document.getElementById('cdHours');
-  const mEl = document.getElementById('cdMinutes');
-  const sEl = document.getElementById('cdSeconds');
-  if (!dEl) return;
+function initAboutFeatures() {
+  const countdownEl = document.getElementById('birthdayCountdown');
+  if (!countdownEl) return;
 
-  function updateCountdown() {
+  const updateCountdown = () => {
     const now = new Date();
-    let targetYear = now.getFullYear();
-    let nextBirthday = new Date(targetYear, 1, 14, 0, 0, 0);
-    if (now >= nextBirthday) {
-      nextBirthday = new Date(targetYear + 1, 1, 14, 0, 0, 0);
+    const currentYear = now.getFullYear();
+    let nextBday = new Date(currentYear, 1, 14, 0, 0, 0);
+    if (now >= nextBday) {
+      nextBday = new Date(currentYear + 1, 1, 14, 0, 0, 0);
     }
-    const diff = nextBirthday - now;
+    const diff = nextBday - now;
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const minutes = Math.floor((diff / 1000 / 60) % 60);
     const seconds = Math.floor((diff / 1000) % 60);
 
-    dEl.textContent = String(days).padStart(2, '0');
-    hEl.textContent = String(hours).padStart(2, '0');
-    mEl.textContent = String(minutes).padStart(2, '0');
-    sEl.textContent = String(seconds).padStart(2, '0');
-  }
+    const lang = getCurrentLang();
+    if (lang === 'ar') {
+      countdownEl.textContent = `${days} يوم : ${hours} ساعة : ${minutes} دقيقة : ${seconds} ثانية`;
+    } else {
+      countdownEl.textContent = `${days}d : ${hours}h : ${minutes}m : ${seconds}s`;
+    }
+  };
 
   updateCountdown();
   setInterval(updateCountdown, 1000);
 }
 
-function initDiscordPage() {
-  const container = document.getElementById('discordProfileRoot');
+function initDiscordFeatures() {
+  const container = document.getElementById('discordProfileContainer');
   if (!container) return;
 
-  let fbData = {};
-  let latestLanyard = {};
+  const avatarEl = document.getElementById('dcAvatar');
+  const nameEl = document.getElementById('dcDisplayName');
+  const userEl = document.getElementById('dcUsername');
+  const statusDot = document.getElementById('dcStatusDot');
+  const statusText = document.getElementById('dcStatusText');
+  const bioEl = document.getElementById('dcBio');
+  const badgesEl = document.getElementById('dcBadges');
+  const bannerEl = document.getElementById('dcBanner');
 
-  const renderDiscord = () => {
-    const d = latestLanyard;
-    const user = d.discord_user || {};
-    if (user.id && user.avatar) {
-      document.getElementById('dcAvatar').src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
+  let latestDiscord = {};
+
+  const renderDiscordUI = () => {
+    const lang = getCurrentLang();
+    const dict = TRANSLATIONS[lang];
+    const data = latestDiscord;
+
+    if (data.displayName) nameEl.textContent = data.displayName;
+    if (data.username) userEl.textContent = `@${data.username}`;
+    if (data.avatarUrl) avatarEl.src = data.avatarUrl;
+    if (data.bannerUrl) {
+      bannerEl.style.backgroundImage = `url('${data.bannerUrl}')`;
+      bannerEl.style.backgroundSize = 'cover';
+      bannerEl.style.backgroundPosition = 'center';
+    }
+    if (data.bio) {
+      bioEl.textContent = data.bio;
+      bioEl.setAttribute('data-original-text', data.bio);
+      translateDynamicNodes(lang);
     }
 
-    let statusClass = 'presence-offline';
-    let statusKey = 'discord_offline';
-    if (d.discord_status === 'online' || d.discord_status === 'dnd') {
-      statusClass = 'presence-online';
-      statusKey = 'discord_online';
-    } else if (d.discord_status === 'idle') {
-      statusClass = 'presence-idle';
-      statusKey = 'discord_idle';
+    const status = data.status || 'offline';
+    statusDot.className = `status-dot status-${status}`;
+    const exactSeen = formatExactLastSeen(data.lastSeenTs, data.lastSeen, lang);
+
+    if (status === 'online') {
+      statusText.textContent = dict.discord_online;
+    } else if (status === 'idle' || status === 'dnd') {
+      statusText.textContent = `${dict.discord_idle}${exactSeen}`;
+    } else {
+      statusText.textContent = `${dict.discord_offline}${exactSeen}`;
     }
 
-    const lastSeenText = formatExactLastSeen(fbData.lastSeenTs, fbData.lastSeen, getCurrentLang());
-    const customStatus = (d.activities || []).find((a) => a.type === 4);
-    const shortBio = customStatus && customStatus.state ? customStatus.state : (fbData.shortBio || '');
-    const fullDesc = fbData.description || '';
-    const badges = Array.isArray(fbData.badges) ? fbData.badges : [];
-
-    document.getElementById('dcPresenceDot').className = `presence-dot ${statusClass}`;
-    document.getElementById('dcDisplayName').textContent = user.global_name || user.username || 'zenon';
-    document.getElementById('dcUsername').textContent = `@${user.username || 'zenon'}`;
-    document.getElementById('dcStatusLabel').setAttribute('data-i18n', statusKey);
-    document.getElementById('dcLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-    document.getElementById('dcShortBio').textContent = shortBio;
-    document.getElementById('dcDescription').textContent = fullDesc;
-
-    const badgesWrap = document.getElementById('dcBadgesList');
-    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-    applyLanguage(getCurrentLang());
+    if (Array.isArray(data.badges) && data.badges.length > 0) {
+      badgesEl.innerHTML = data.badges.map((b) => `<span class="tag-pill">${b}</span>`).join('');
+    }
   };
 
-  subscribeFirebaseStream('discord', (data) => {
-    fbData = data || {};
-    renderDiscord();
+  subscribeFirebaseStream('discord', (fbData) => {
+    latestDiscord = { ...latestDiscord, ...fbData };
+    renderDiscordUI();
   });
 
-  if (typeof WebSocket !== 'undefined') {
-    const connectLanyardWS = () => {
-      const ws = new WebSocket('wss://api.lanyard.rest/socket');
-      let hbInterval = null;
-      ws.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          if (msg.op === 1 && msg.d && msg.d.heartbeat_interval) {
-            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_USER_ID } }));
-            hbInterval = setInterval(() => {
-              if (ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ op: 3 }));
-              }
-            }, msg.d.heartbeat_interval);
-          } else if (msg.op === 0 && (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE')) {
-            latestLanyard = msg.d || {};
-            if (latestLanyard.discord_status === 'online' || latestLanyard.discord_status === 'idle') {
-              const nowTs = Date.now();
-              fbData.lastSeenTs = nowTs;
-              fetch(`${FIREBASE_DB_URL}/discord.json`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ lastSeenTs: nowTs })
-              }).catch(() => {});
-            }
-            renderDiscord();
-          }
-        } catch (e) {}
-      };
-      ws.onclose = () => {
-        if (hbInterval) clearInterval(hbInterval);
-        setTimeout(connectLanyardWS, 3000);
-      };
-    };
-    connectLanyardWS();
-  }
+  const pollLanyard = async () => {
+    try {
+      const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`);
+      const json = await res.json();
+      if (json && json.success && json.data) {
+        const d = json.data;
+        const u = d.discord_user;
+        const avatarHash = u.avatar;
+        const ext = avatarHash && avatarHash.startsWith('a_') ? 'gif' : 'webp';
+        const avatarUrl = avatarHash
+          ? `https://cdn.discordapp.com/avatars/${u.id}/${avatarHash}.${ext}?size=256`
+          : '../profile.webp';
+
+        latestDiscord = {
+          ...latestDiscord,
+          displayName: u.global_name || u.username,
+          username: u.username,
+          avatarUrl,
+          status: d.discord_status || latestDiscord.status || 'offline',
+          lastSeenTs: d.discord_status === 'online' ? Date.now() : (latestDiscord.lastSeenTs || null)
+        };
+        renderDiscordUI();
+      }
+    } catch (e) {}
+  };
+
+  pollLanyard();
+  setInterval(pollLanyard, 5000);
 }
 
-function initWhatsAppPage() {
-  const container = document.getElementById('whatsappProfileRoot');
+function initWhatsAppFeatures() {
+  const container = document.getElementById('whatsappProfileContainer');
   if (!container) return;
 
+  const avatarEl = document.getElementById('waAvatar');
+  const nameEl = document.getElementById('waDisplayName');
+  const phoneEl = document.getElementById('waPhone');
+  const statusDot = document.getElementById('waStatusDot');
+  const statusText = document.getElementById('waStatusText');
+  const bioEl = document.getElementById('waBio');
+  const badgesEl = document.getElementById('waBadges');
+
+  let latestWa = {};
+
+  const renderWhatsAppUI = () => {
+    const lang = getCurrentLang();
+    const dict = TRANSLATIONS[lang];
+    const data = latestWa;
+
+    if (data.displayName) nameEl.textContent = data.displayName;
+    if (data.phone) phoneEl.textContent = data.phone;
+    if (data.avatarUrl) avatarEl.src = data.avatarUrl;
+    if (data.bio) {
+      bioEl.textContent = data.bio;
+      bioEl.setAttribute('data-original-text', data.bio);
+      translateDynamicNodes(lang);
+    }
+
+    const status = data.status || 'offline';
+    statusDot.className = `status-dot status-${status}`;
+    const exactSeen = formatExactLastSeen(data.lastSeenTs, data.lastSeen, lang);
+
+    if (status === 'online') {
+      statusText.textContent = dict.discord_online;
+    } else if (status === 'idle') {
+      statusText.textContent = `${dict.discord_idle}${exactSeen}`;
+    } else {
+      statusText.textContent = `${dict.discord_offline}${exactSeen}`;
+    }
+
+    if (Array.isArray(data.badges) && data.badges.length > 0) {
+      badgesEl.innerHTML = data.badges.map((b) => `<span class="tag-pill">${ICONS.shield} ${b}</span>`).join('');
+    }
+  };
+
   subscribeFirebaseStream('whatsapp', (data) => {
-    const d = data || {};
-    let statusClass = 'presence-offline';
-    let statusKey = 'discord_offline';
-    if (d.status === 'online') {
-      statusClass = 'presence-online';
-      statusKey = 'discord_online';
-    } else if (d.status === 'idle') {
-      statusClass = 'presence-idle';
-      statusKey = 'discord_idle';
-    }
-
-    const lastSeenText = formatExactLastSeen(d.lastSeenTs, d.lastSeen, getCurrentLang());
-    document.getElementById('waPresenceDot').className = `presence-dot ${statusClass}`;
-    document.getElementById('waStatusLabel').setAttribute('data-i18n', statusKey);
-    document.getElementById('waLastSeenExtra').textContent = statusKey !== 'discord_online' ? lastSeenText : '';
-    document.getElementById('waShortBio').textContent = d.shortBio || '';
-    document.getElementById('waDescription').textContent = d.description || '';
-
-    const badges = [];
-    if (d.metaVerified) badges.push('Meta Verified');
-    if (d.metaOne) badges.push('Meta One');
-    if (d.metaSafety) badges.push('Meta Safety');
-
-    const badgesWrap = document.getElementById('waBadgesList');
-    badgesWrap.innerHTML = badges.map((b) => `<span class="badge-chip">${ICONS.shield}<span>${b}</span></span>`).join('');
-    applyLanguage(getCurrentLang());
+    latestWa = data || {};
+    renderWhatsAppUI();
   });
-}
-
-async function initBlogListPage() {
-  const grid = document.getElementById('blogCardsGrid');
-  if (!grid) return;
-
-  let index = 1;
-  while (index <= 50) {
-    const fileUrl = `./blog${index}.html`;
-    try {
-      const res = await fetch(fileUrl);
-      if (!res.ok) break;
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-      const titleEl = doc.querySelector('.blog-post-title');
-      const bodyEl = doc.querySelector('.blog-post-body');
-      const imgEl = doc.querySelector('.blog-post-hero-img');
-      if (!titleEl || !bodyEl) break;
-
-      const card = document.createElement('a');
-      card.href = `./blog${index}`;
-      card.className = 'bento-card col-6';
-      card.style.textDecoration = 'none';
-      const imgSrc = imgEl ? imgEl.getAttribute('src') : `./blog${index}.webp`;
-      card.innerHTML = `
-        <div class="blog-card-header-row">
-          <img class="blog-card-thumb" src="${imgSrc}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
-          <h3 class="card-title" data-auto-translate="true">${titleEl.textContent.trim()}</h3>
-        </div>
-        <p class="blog-excerpt" data-auto-translate="true">${bodyEl.textContent.trim()}</p>
-      `;
-      grid.appendChild(card);
-      index++;
-    } catch (e) {
-      break;
-    }
-  }
-  applyLanguage(getCurrentLang());
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  registerOfflineWorker();
   ensureFavicon();
+  registerOfflineWorker();
   renderShell();
-  const boltSlot = document.getElementById('batteryBolt');
-  if (boltSlot) boltSlot.innerHTML = ICONS.bolt;
   applyLanguage(getCurrentLang());
   initHomeFeatures();
   initWeatherAtmosphere();
-  initBirthdayCountdown();
-  initDiscordPage();
-  initWhatsAppPage();
-  initBlogListPage();
+  initAboutFeatures();
+  initDiscordFeatures();
+  initWhatsAppFeatures();
 });
