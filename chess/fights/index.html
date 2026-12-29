@@ -4,123 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zenon | المنافسات 2027</title>
-  <link rel="icon" type="image/svg+xml" href="../logo.svg">
-  <link rel="stylesheet" href="../fonts.css">
-  <link rel="stylesheet" href="../style.css">
-  <style>
-    .matches-header-card {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .matches-header-card h1 {
-      font-family: 'FF Bouya Messy', sans-serif;
-      color: #A929FF;
-      font-size: 1.8rem;
-      margin: 0;
-    }
-    .back-link {
-      display: inline-block;
-      padding: 8px 18px;
-      border: 2px solid #49007A;
-      border-radius: 12px;
-      background-color: rgba(169, 41, 255, 0.1);
-      color: #A929FF;
-      text-decoration: none;
-      font-family: 'PT Bold Broken', sans-serif;
-      font-size: 0.9rem;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-    .back-link:hover {
-      background-color: #49007A;
-      color: #D8D8E9;
-    }
-    .fight-item-card {
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .fight-item-card:hover {
-      transform: translateY(-3px);
-    }
-    .fight-item-title {
-      font-family: 'PT Bold Broken', sans-serif;
-      color: #A929FF;
-      font-size: 1.3rem;
-      margin: 0;
-    }
-    .fight-item-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-family: 'PT Bold Broken', sans-serif;
-      color: #00998A;
-      font-size: 0.95rem;
-    }
-    .empty-state {
-      text-align: center;
-      font-family: 'PT Bold Broken', sans-serif;
-      color: #00998A;
-      margin: 0;
-    }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="../../logo.svg">
+  <link rel="stylesheet" href="../../style.css">
 </head>
-<body>
-  <header class="top-bar">
-    <a href="https://zenon90.github.io" class="brand-link" aria-label="zenon">
-      <img src="../logo.png" alt="zenon" class="top-logo">
+<body data-depth="2">
+  <header class="topbar">
+    <a href="https://zenon90.github.io" class="topbar-logo-link" aria-label="zenon">
+      <img src="../../logo.png" alt="zenon" class="topbar-logo">
     </a>
-    <div class="top-title">zenon</div>
-    <button id="menu-toggle" class="menu-btn" aria-label="القائمة">☰</button>
+    <div class="topbar-name">zenon</div>
+    <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-label="القائمة">
+      <svg class="neon-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
   </header>
 
-  <aside id="sidebar" class="sidebar">
-    <nav class="sidebar-nav">
-      <a href="../index.html">الرئيسية</a>
-      <a href="../about.html">من أنا</a>
-      <a href="../coding.html">البرمجة</a>
-      <a href="../projects.html">المشاريع</a>
-      <a href="../blog.html">المدونة</a>
-      <a href="../discord.html">ديسكورد</a>
-      <a href="../whatsapp.html">واتساب</a>
-      <a href="index.html">الشطرنج</a>
-      <a href="../contact.html">تواصل</a>
-      <a href="../follow.html">تابعني</a>
-    </nav>
-  </aside>
+  <aside id="sidebar" class="sidebar"></aside>
 
-  <main class="bento-grid" id="matches-grid">
-    <section class="bento-card matches-header-card">
-      <h1>المنافسات 2027</h1>
-      <a href="index.html" class="back-link">العودة إلى ملف الشطرنج</a>
-    </section>
+  <main class="main-container">
+    <div class="bento-grid" id="matches-grid">
+      <section class="bento-card col-12" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <h1 class="section-title">المنافسات 2027</h1>
+        <a href="../index.html" class="action-btn">العودة إلى ملف الشطرنج</a>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-made">
-      made fully by hand with zero AI-generated code
-      <a href="https://zenon90.github.io/no.ai" class="pulse-heart" aria-label="no ai">♥</a>
-    </div>
+    <a href="https://zenon90.github.io/no.ai" class="footer-hand-link">
+      <span>made fully by hand with zero AI-generated code</span>
+      <svg class="pulse-heart" width="16" height="16" viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </a>
     <div class="footer-brand">
-      <img src="../logo.png" alt="zenon" class="footer-logo">
+      <img src="../../logo.png" alt="zenon">
       <span>zenon90.github.io</span>
     </div>
-    <div class="footer-copy">zenon 90 © 2026 - 2027</div>
+    <div>zenon 90 © 2026 - 2027</div>
   </footer>
 
-  <script src="../app.js"></script>
+  <script src="../../app.js"></script>
   <script>
     (async function loadFights() {
-      const grid = document.getElementById('matches-grid');
+      const grid = document.getElementById("matches-grid");
       let index = 1;
       let hasMore = true;
 
       while (hasMore) {
-        const fileName = 'fight' + index + '.html';
+        const fileName = "fight" + index + ".html";
         try {
           const res = await fetch(fileName);
           if (!res.ok) {
@@ -128,28 +63,32 @@
             break;
           }
           const html = await res.text();
-          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const doc = new DOMParser().parseFromString(html, "text/html");
 
-          const titleEl = doc.querySelector('[data-match-title]');
-          const oppEl = doc.querySelector('[data-opponent]');
-          const resEl = doc.querySelector('[data-result]');
-          const durEl = doc.querySelector('[data-duration]');
+          const titleEl = doc.querySelector("[data-match-title]");
+          const oppEl = doc.querySelector("[data-opponent]");
+          const resEl = doc.querySelector("[data-result]");
+          const durEl = doc.querySelector("[data-duration]");
 
-          const title = titleEl ? titleEl.textContent.trim() : 'منافسة #' + index;
-          const opponent = oppEl ? oppEl.textContent.trim() : '';
-          const result = resEl ? resEl.textContent.trim() : '';
-          const duration = durEl ? durEl.textContent.trim() : '';
+          const title = titleEl ? titleEl.textContent.trim() : "منافسة #" + index;
+          const opponent = oppEl ? oppEl.textContent.trim() : "";
+          const result = resEl ? resEl.textContent.trim() : "";
+          const duration = durEl ? durEl.textContent.trim() : "";
 
-          const card = document.createElement('a');
+          const card = document.createElement("a");
           card.href = fileName;
-          card.className = 'bento-card fight-item-card';
+          card.className = "bento-card col-6";
+          card.style.textDecoration = "none";
+          card.style.display = "flex";
+          card.style.flexDirection = "column";
+          card.style.gap = "10px";
           card.innerHTML =
-            '<h2 class="fight-item-title">' + title + '</h2>' +
-            '<div class="fight-item-meta">' +
-              '<span>المنافس: ' + opponent + '</span>' +
-              '<span>النتيجة: ' + result + '</span>' +
-              '<span>الوقت: ' + duration + '</span>' +
-            '</div>';
+            '<h2 class="card-title">' + title + "</h2>" +
+            '<div style="display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-emerald);">' +
+              "<span>المنافس: " + opponent + "</span>" +
+              "<span>النتيجة: " + result + "</span>" +
+              "<span>الوقت: " + duration + "</span>" +
+            "</div>";
 
           grid.appendChild(card);
           index++;
@@ -159,9 +98,10 @@
       }
 
       if (index === 1) {
-        const emptyCard = document.createElement('section');
-        emptyCard.className = 'bento-card';
-        emptyCard.innerHTML = '<p class="empty-state">لا توجد منافسات مضافة حالياً.</p>';
+        const emptyCard = document.createElement("section");
+        emptyCard.className = "bento-card col-12";
+        emptyCard.style.textAlign = "center";
+        emptyCard.innerHTML = "<p>لا توجد منافسات مضافة حالياً.</p>";
         grid.appendChild(emptyCard);
       }
     })();
