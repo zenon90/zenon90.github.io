@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zenon | المنافسات 2027</title>
+  <link rel="icon" type="image/svg+xml" href="../logo.svg">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .matches-header-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .matches-header-card h1 {
+      font-family: 'FF Bouya Messy', sans-serif;
+      color: #A929FF;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    .back-link {
+      display: inline-block;
+      padding: 8px 18px;
+      border: 2px solid #49007A;
+      border-radius: 12px;
+      background-color: rgba(169, 41, 255, 0.1);
+      color: #A929FF;
+      text-decoration: none;
+      font-family: 'PT Bold Broken', sans-serif;
+      font-size: 0.9rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .back-link:hover {
+      background-color: #49007A;
+      color: #D8D8E9;
+    }
+    .fight-item-card {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fight-item-card:hover {
+      transform: translateY(-3px);
+    }
+    .fight-item-title {
+      font-family: 'PT Bold Broken', sans-serif;
+      color: #A929FF;
+      font-size: 1.3rem;
+      margin: 0;
+    }
+    .fight-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-family: 'PT Bold Broken', sans-serif;
+      color: #00998A;
+      font-size: 0.95rem;
+    }
+    .empty-state {
+      text-align: center;
+      font-family: 'PT Bold Broken', sans-serif;
+      color: #00998A;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a href="https://zenon90.github.io" class="brand-link" aria-label="zenon">
+      <img src="../logo.png" alt="zenon" class="top-logo">
+    </a>
+    <div class="top-title">zenon</div>
+    <button id="menu-toggle" class="menu-btn" aria-label="القائمة">☰</button>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <nav class="sidebar-nav">
+      <a href="../index.html">الرئيسية</a>
+      <a href="../about.html">من أنا</a>
+      <a href="../coding.html">البرمجة</a>
+      <a href="../projects.html">المشاريع</a>
+      <a href="../blog.html">المدونة</a>
+      <a href="../discord.html">ديسكورد</a>
+      <a href="../whatsapp.html">واتساب</a>
+      <a href="index.html">الشطرنج</a>
+      <a href="../contact.html">تواصل</a>
+      <a href="../follow.html">تابعني</a>
+    </nav>
+  </aside>
+
+  <main class="bento-grid" id="matches-grid">
+    <section class="bento-card matches-header-card">
+      <h1>المنافسات 2027</h1>
+      <a href="index.html" class="back-link">العودة إلى ملف الشطرنج</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-made">
+      made fully by hand with zero AI-generated code
+      <a href="https://zenon90.github.io/no.ai" class="pulse-heart" aria-label="no ai">♥</a>
+    </div>
+    <div class="footer-brand">
+      <img src="../logo.png" alt="zenon" class="footer-logo">
+      <span>zenon90.github.io</span>
+    </div>
+    <div class="footer-copy">zenon 90 © 2026 - 2027</div>
+  </footer>
+
+  <script src="../app.js"></script>
+  <script>
+    (async function loadFights() {
+      const grid = document.getElementById('matches-grid');
+      let index = 1;
+      let hasMore = true;
+
+      while (hasMore) {
+        const fileName = 'fight' + index + '.html';
+        try {
+          const res = await fetch(fileName);
+          if (!res.ok) {
+            hasMore = false;
+            break;
+          }
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+
+          const titleEl = doc.querySelector('[data-match-title]');
+          const oppEl = doc.querySelector('[data-opponent]');
+          const resEl = doc.querySelector('[data-result]');
+          const durEl = doc.querySelector('[data-duration]');
+
+          const title = titleEl ? titleEl.textContent.trim() : 'منافسة #' + index;
+          const opponent = oppEl ? oppEl.textContent.trim() : '';
+          const result = resEl ? resEl.textContent.trim() : '';
+          const duration = durEl ? durEl.textContent.trim() : '';
+
+          const card = document.createElement('a');
+          card.href = fileName;
+          card.className = 'bento-card fight-item-card';
+          card.innerHTML =
+            '<h2 class="fight-item-title">' + title + '</h2>' +
+            '<div class="fight-item-meta">' +
+              '<span>المنافس: ' + opponent + '</span>' +
+              '<span>النتيجة: ' + result + '</span>' +
+              '<span>الوقت: ' + duration + '</span>' +
+            '</div>';
+
+          grid.appendChild(card);
+          index++;
+        } catch (err) {
+          hasMore = false;
+        }
+      }
+
+      if (index === 1) {
+        const emptyCard = document.createElement('section');
+        emptyCard.className = 'bento-card';
+        emptyCard.innerHTML = '<p class="empty-state">لا توجد منافسات مضافة حالياً.</p>';
+        grid.appendChild(emptyCard);
+      }
+    })();
+  </script>
+</body>
+</html>
