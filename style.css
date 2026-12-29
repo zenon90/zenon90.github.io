@@ -55,6 +55,10 @@ body[data-depth="1"]::before {
   background-image: linear-gradient(to bottom, rgba(7, 5, 12, 0.42) 0%, rgba(7, 5, 12, 0.72) 48%, rgba(0, 0, 0, 0.96) 85%, #000000 100%), url('../back.webp');
 }
 
+body[data-depth="2"]::before {
+  background-image: linear-gradient(to bottom, rgba(7, 5, 12, 0.42) 0%, rgba(7, 5, 12, 0.72) 48%, rgba(0, 0, 0, 0.96) 85%, #000000 100%), url('../../back.webp');
+}
+
 html[dir="rtl"] body {
   font-family: var(--font-ar-body);
 }
@@ -713,6 +717,124 @@ html[dir="rtl"] .hero-bio {
   direction: ltr;
   text-align: left;
   white-space: pre-wrap;
+}
+
+.chess-profile-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chess-cover {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-bottom: 2px solid var(--neon-purple);
+  display: block;
+  background: #120b20;
+}
+
+.chess-avatar-wrap {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin: -54px auto 12px;
+}
+
+.chess-avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--neon-purple);
+  box-shadow: 0 0 16px rgba(73, 0, 122, 0.85);
+  background-color: var(--bg-base);
+  display: block;
+}
+
+.chess-status-dot {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--heading-purple);
+  box-shadow: 0 0 8px var(--heading-purple);
+  border: 3px solid var(--bg-base);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.chess-status-dot.online {
+  background-color: #16a34a;
+  box-shadow: 0 0 8px #16a34a;
+}
+
+.chess-info {
+  padding: 0 20px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.chess-name {
+  font-family: var(--font-en-head);
+  color: var(--heading-purple);
+  font-size: 1.8rem;
+  margin: 0;
+  letter-spacing: 1.5px;
+}
+
+.chess-bio {
+  font-family: var(--font-en-body);
+  color: var(--text-emerald);
+  font-size: 0.95rem;
+  margin: 0;
+  direction: ltr;
+}
+
+.chess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 8px;
+}
+
+.chess-actions .action-btn {
+  flex: 1;
+  min-width: 150px;
+}
+
+.chess-presence-text {
+  color: var(--text-emerald);
+  font-size: 0.92rem;
+  margin-top: 6px;
+}
+
+.chess-nav-card {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 155px;
+  gap: 8px;
+}
+
+.fight-photo {
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  border-radius: 16px;
+  border: 2px solid var(--neon-purple);
+  background: rgba(7, 5, 12, 0.72);
 }
 
 .site-footer {
