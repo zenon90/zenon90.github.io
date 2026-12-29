@@ -4,7 +4,7 @@ const DISCORD_USER_ID = '1566450003562598551';
 const ICONS = {
   menu: '<svg class="neon-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
   close: '<svg class="neon-icon" width="18" height="18" viewBox="0 0 24 24" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-  home: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  home: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   about: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>',
   coding: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
   works: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
@@ -193,15 +193,6 @@ function getBasePath() {
   return Array(depth).fill('..').join('/');
 }
 
-function getLogoSrc() {
-  const existingLogo = document.querySelector('.topbar-logo, .footer-brand img');
-  if (existingLogo && existingLogo.getAttribute('src')) {
-    return existingLogo.getAttribute('src');
-  }
-  const base = getBasePath();
-  return `${base}/logo.png`;
-}
-
 function registerOfflineWorker() {
   if ('serviceWorker' in navigator) {
     const base = getBasePath();
@@ -210,15 +201,15 @@ function registerOfflineWorker() {
 }
 
 function ensureFavicon() {
-  const logoSrc = getLogoSrc();
+  const base = getBasePath();
   let link = document.querySelector("link[rel*='icon']");
   if (!link) {
     link = document.createElement('link');
     link.rel = 'icon';
     document.head.appendChild(link);
   }
-  link.type = logoSrc.endsWith('.webp') ? 'image/webp' : 'image/png';
-  link.href = logoSrc;
+  link.type = 'image/webp';
+  link.href = `${base}/logo.webp`;
 }
 
 function getCurrentLang() {
@@ -346,77 +337,50 @@ function subscribeFirebaseStream(path, onUpdate) {
 
 function renderShell() {
   const base = getBasePath();
-  const logoSrc = getLogoSrc();
-
-  if (!document.querySelector('.topbar')) {
-    const headerHTML = `
-      <header class="topbar">
-        <a class="topbar-logo-link" href="https://zenon90.github.io">
-          <img class="topbar-logo" src="${logoSrc}" alt="Zenon Logo" decoding="async">
-        </a>
+  const headerHTML = `
+    <header class="topbar">
+      <a class="topbar-logo-link" href="https://zenon90.github.io">
+        <img class="topbar-logo" src="${base}/logo.webp" alt="Zenon Logo" decoding="async">
+      </a>
+      <span class="topbar-name">zenon</span>
+      <button class="sidebar-toggle" id="openSidebarBtn" aria-label="Menu">${ICONS.menu}</button>
+    </header>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebarDrawer">
+      <div class="sidebar-header">
         <span class="topbar-name">zenon</span>
-        <button class="sidebar-toggle" id="openSidebarBtn" aria-label="Menu">${ICONS.menu}</button>
-      </header>
-    `;
-    document.body.insertAdjacentHTML('afterbegin', headerHTML);
-  }
+        <button class="sidebar-close" id="closeSidebarBtn" aria-label="Close">${ICONS.close}</button>
+      </div>
+      <a class="nav-item" href="${base}/">${ICONS.home}<span data-i18n="nav_home">Home</span></a>
+      <a class="nav-item" href="${base}/about/">${ICONS.about}<span data-i18n="nav_about">About</span></a>
+      <a class="nav-item" href="${base}/coding/">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
+      <a class="nav-item" href="https://zenon90.github.io/works">${ICONS.works}<span data-i18n="nav_works">Works</span></a>
+      <a class="nav-item" href="${base}/blog/">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
+      <a class="nav-item" href="${base}/discord/">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
+      <a class="nav-item" href="${base}/whatsapp/">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
+      <a class="nav-item" href="${base}/chess/">${ICONS.chess}<span data-i18n="nav_chess">Chess</span></a>
+      <button class="nav-item" id="langSwitchBtn" type="button">${ICONS.lang}<span data-i18n="nav_lang">Language</span></button>
+      <a class="nav-item" href="${base}/contact/">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
+      <a class="nav-item" href="${base}/follow/">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
+    </aside>
+  `;
 
-  if (!document.getElementById('sidebarDrawer')) {
-    const drawerHTML = `
-      <div class="sidebar-overlay" id="sidebarOverlay"></div>
-      <aside class="sidebar" id="sidebarDrawer">
-        <div class="sidebar-header">
-          <span class="topbar-name">zenon</span>
-          <button class="sidebar-close" id="closeSidebarBtn" aria-label="Close">${ICONS.close}</button>
-        </div>
-        <a class="nav-item" href="${base}/">${ICONS.home}<span data-i18n="nav_home">Home</span></a>
-        <a class="nav-item" href="${base}/about/">${ICONS.about}<span data-i18n="nav_about">About</span></a>
-        <a class="nav-item" href="${base}/coding/">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
-        <a class="nav-item" href="https://zenon90.github.io/works">${ICONS.works}<span data-i18n="nav_works">Works</span></a>
-        <a class="nav-item" href="${base}/blog/">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
-        <a class="nav-item" href="${base}/discord/">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
-        <a class="nav-item" href="${base}/whatsapp/">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
-        <a class="nav-item" href="${base}/chess/">${ICONS.chess}<span data-i18n="nav_chess">Chess</span></a>
-        <button class="nav-item" id="langSwitchBtn" type="button">${ICONS.lang}<span data-i18n="nav_lang">Language</span></button>
-        <a class="nav-item" href="${base}/contact/">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
-        <a class="nav-item" href="${base}/follow/">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
-      </aside>
-    `;
-    const topbar = document.querySelector('.topbar');
-    if (topbar) {
-      topbar.insertAdjacentHTML('afterend', drawerHTML);
-    } else {
-      document.body.insertAdjacentHTML('afterbegin', drawerHTML);
-    }
-  } else {
-    const drawer = document.getElementById('sidebarDrawer');
-    if (!drawer.querySelector(`a[href*="/chess"]`)) {
-      const waLink = drawer.querySelector(`a[href*="/whatsapp"]`);
-      const chessLinkHTML = `<a class="nav-item" href="${base}/chess/">${ICONS.chess}<span data-i18n="nav_chess">Chess</span></a>`;
-      if (waLink) {
-        waLink.insertAdjacentHTML('afterend', chessLinkHTML);
-      } else {
-        drawer.insertAdjacentHTML('beforeend', chessLinkHTML);
-      }
-    }
-  }
+  const footerHTML = `
+    <footer class="site-footer">
+      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no-ai">
+        <span>made fully by hand with zero AI-generated code</span>
+        ${ICONS.heart}
+      </a>
+      <div class="footer-brand">
+        <img src="${base}/logo.webp" alt="Zenon" loading="lazy" decoding="async">
+        <span>zenon90.github.io</span>
+      </div>
+      <div>zenon 90 © 2026 - 2027</div>
+    </footer>
+  `;
 
-  if (!document.querySelector('.site-footer')) {
-    const footerHTML = `
-      <footer class="site-footer">
-        <a class="footer-hand-link" href="https://zenon90.github.io/docs/no-ai">
-          <span>made fully by hand with zero AI-generated code</span>
-          ${ICONS.heart}
-        </a>
-        <div class="footer-brand">
-          <img src="${logoSrc}" alt="Zenon" loading="lazy" decoding="async">
-          <span>zenon90.github.io</span>
-        </div>
-        <div>zenon 90 © 2026 - 2027</div>
-      </footer>
-    `;
-    document.body.insertAdjacentHTML('beforeend', footerHTML);
-  }
+  document.body.insertAdjacentHTML('afterbegin', headerHTML);
+  document.body.insertAdjacentHTML('beforeend', footerHTML);
 
   const openBtn = document.getElementById('openSidebarBtn');
   const closeBtn = document.getElementById('closeSidebarBtn');
@@ -424,22 +388,19 @@ function renderShell() {
   const drawer = document.getElementById('sidebarDrawer');
 
   const toggleDrawer = (state) => {
-    if (drawer) drawer.classList.toggle('open', state);
-    if (overlay) overlay.classList.toggle('active', state);
+    drawer.classList.toggle('open', state);
+    overlay.classList.toggle('active', state);
   };
 
-  if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
-  if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
-  if (overlay) overlay.addEventListener('click', () => toggleDrawer(false));
+  openBtn.addEventListener('click', () => toggleDrawer(true));
+  closeBtn.addEventListener('click', () => toggleDrawer(false));
+  overlay.addEventListener('click', () => toggleDrawer(false));
 
-  const langBtn = document.getElementById('langSwitchBtn');
-  if (langBtn) {
-    langBtn.addEventListener('click', () => {
-      const nextLang = getCurrentLang() === 'en' ? 'ar' : 'en';
-      applyLanguage(nextLang);
-      toggleDrawer(false);
-    });
-  }
+  document.getElementById('langSwitchBtn').addEventListener('click', () => {
+    const nextLang = getCurrentLang() === 'en' ? 'ar' : 'en';
+    applyLanguage(nextLang);
+    toggleDrawer(false);
+  });
 }
 
 function initHomeFeatures() {
