@@ -11,6 +11,7 @@ const ICONS = {
   blog: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>',
   discord: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="4"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg>',
   whatsapp: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+  chess: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M9 3h6l-1 4h2l-2 5h2l1 5H7l1-5h2L8 7h2L9 3z"/><line x1="5" y1="21" x2="19" y2="21"/><line x1="6" y1="17" x2="18" y2="17"/></svg>',
   lang: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   contact: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
   follow: '<svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
@@ -34,6 +35,7 @@ const TRANSLATIONS = {
     nav_blog: 'Blog',
     nav_discord: 'Discord',
     nav_whatsapp: 'WhatsApp',
+    nav_chess: 'Chess',
     nav_lang: 'Language (العربية)',
     nav_contact: 'Talk to me',
     nav_follow: 'Follow me',
@@ -85,7 +87,24 @@ const TRANSLATIONS = {
     whatsapp_add_btn: 'Add Contact',
     whatsapp_catalog_btn: 'View Catalog',
     whatsapp_badges: 'Verification & Protection',
-    whatsapp_bio_title: 'Bio'
+    whatsapp_bio_title: 'Bio',
+    chess_title: 'Chess.com Profile',
+    chess_friend_btn: 'Send Friend Request',
+    chess_challenge_btn: 'Challenge',
+    chess_online: 'Online now',
+    chess_offline: 'Last seen',
+    chess_fights_title: 'Competitions 2027',
+    chess_fights_sub: 'Match history and results',
+    chess_videos_title: 'Videos',
+    chess_videos_sub: 'Chess clips on TikTok',
+    chess_back_profile: 'Back to Chess Profile',
+    chess_back_fights: 'Back to Competitions',
+    chess_opponent_label: 'Opponent Name',
+    chess_result_label: 'Result',
+    chess_time_label: 'Time Taken',
+    chess_result_win: 'Won',
+    chess_result_loss: 'Lost',
+    chess_result_draw: 'Draw'
   },
   ar: {
     nav_home: 'الرئيسية',
@@ -95,6 +114,7 @@ const TRANSLATIONS = {
     nav_blog: 'المدونة',
     nav_discord: 'ديسكورد',
     nav_whatsapp: 'واتساب',
+    nav_chess: 'شطرنج',
     nav_lang: 'اللغة (English)',
     nav_contact: 'تواصل',
     nav_follow: 'تابعني',
@@ -146,13 +166,40 @@ const TRANSLATIONS = {
     whatsapp_add_btn: 'اضافة جهة اتصال',
     whatsapp_catalog_btn: 'عرض الكتالوج',
     whatsapp_badges: 'الشارات والحماية',
-    whatsapp_bio_title: 'النبذة التعريفية'
+    whatsapp_bio_title: 'النبذة التعريفية',
+    chess_title: 'ملفي الشخصي على شطرنج',
+    chess_friend_btn: 'ارسال طلب صداقه',
+    chess_challenge_btn: 'منافسة',
+    chess_online: 'متصل الآن',
+    chess_offline: 'اخر ظهور',
+    chess_fights_title: 'المنافسات 2027',
+    chess_fights_sub: 'سجل المباريات والنتائج',
+    chess_videos_title: 'الفيديوهات',
+    chess_videos_sub: 'مقاطع الشطرنج على تيك توك',
+    chess_back_profile: 'العودة إلى ملف الشطرنج',
+    chess_back_fights: 'العودة إلى المنافسات',
+    chess_opponent_label: 'اسم المنافس',
+    chess_result_label: 'النتيجة',
+    chess_time_label: 'الوقت المستغرق',
+    chess_result_win: 'فزت',
+    chess_result_loss: 'خسرت',
+    chess_result_draw: 'تعادل'
   }
 };
 
 function getBasePath() {
-  const depth = document.body.getAttribute('data-depth') || '0';
-  return depth === '1' ? '..' : '.';
+  const depth = Math.max(0, parseInt(document.body.getAttribute('data-depth') || '0', 10) || 0);
+  if (depth === 0) return '.';
+  return Array(depth).fill('..').join('/');
+}
+
+function getLogoSrc() {
+  const existingLogo = document.querySelector('.topbar-logo, .footer-brand img');
+  if (existingLogo && existingLogo.getAttribute('src')) {
+    return existingLogo.getAttribute('src');
+  }
+  const base = getBasePath();
+  return `${base}/logo.png`;
 }
 
 function registerOfflineWorker() {
@@ -163,15 +210,15 @@ function registerOfflineWorker() {
 }
 
 function ensureFavicon() {
-  const base = getBasePath();
+  const logoSrc = getLogoSrc();
   let link = document.querySelector("link[rel*='icon']");
   if (!link) {
     link = document.createElement('link');
     link.rel = 'icon';
     document.head.appendChild(link);
   }
-  link.type = 'image/webp';
-  link.href = `${base}/logo.webp`;
+  link.type = logoSrc.endsWith('.webp') ? 'image/webp' : 'image/png';
+  link.href = logoSrc;
 }
 
 function getCurrentLang() {
@@ -299,49 +346,77 @@ function subscribeFirebaseStream(path, onUpdate) {
 
 function renderShell() {
   const base = getBasePath();
-  const headerHTML = `
-    <header class="topbar">
-      <a class="topbar-logo-link" href="https://zenon90.github.io">
-        <img class="topbar-logo" src="${base}/logo.webp" alt="Zenon Logo" decoding="async">
-      </a>
-      <span class="topbar-name">zenon</span>
-      <button class="sidebar-toggle" id="openSidebarBtn" aria-label="Menu">${ICONS.menu}</button>
-    </header>
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-    <aside class="sidebar" id="sidebarDrawer">
-      <div class="sidebar-header">
+  const logoSrc = getLogoSrc();
+
+  if (!document.querySelector('.topbar')) {
+    const headerHTML = `
+      <header class="topbar">
+        <a class="topbar-logo-link" href="https://zenon90.github.io">
+          <img class="topbar-logo" src="${logoSrc}" alt="Zenon Logo" decoding="async">
+        </a>
         <span class="topbar-name">zenon</span>
-        <button class="sidebar-close" id="closeSidebarBtn" aria-label="Close">${ICONS.close}</button>
-      </div>
-      <a class="nav-item" href="${base}/">${ICONS.home}<span data-i18n="nav_home">Home</span></a>
-      <a class="nav-item" href="${base}/about/">${ICONS.about}<span data-i18n="nav_about">About</span></a>
-      <a class="nav-item" href="${base}/coding/">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
-      <a class="nav-item" href="https://zenon90.github.io/works">${ICONS.works}<span data-i18n="nav_works">Works</span></a>
-      <a class="nav-item" href="${base}/blog/">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
-      <a class="nav-item" href="${base}/discord/">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
-      <a class="nav-item" href="${base}/whatsapp/">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
-      <button class="nav-item" id="langSwitchBtn" type="button">${ICONS.lang}<span data-i18n="nav_lang">Language</span></button>
-      <a class="nav-item" href="${base}/contact/">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
-      <a class="nav-item" href="${base}/follow/">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
-    </aside>
-  `;
+        <button class="sidebar-toggle" id="openSidebarBtn" aria-label="Menu">${ICONS.menu}</button>
+      </header>
+    `;
+    document.body.insertAdjacentHTML('afterbegin', headerHTML);
+  }
 
-  const footerHTML = `
-    <footer class="site-footer">
-      <a class="footer-hand-link" href="https://zenon90.github.io/docs/no-ai">
-        <span>made fully by hand with zero AI-generated code</span>
-        ${ICONS.heart}
-      </a>
-      <div class="footer-brand">
-        <img src="${base}/logo.webp" alt="Zenon" loading="lazy" decoding="async">
-        <span>zenon90.github.io</span>
-      </div>
-      <div>zenon 90 © 2026 - 2027</div>
-    </footer>
-  `;
+  if (!document.getElementById('sidebarDrawer')) {
+    const drawerHTML = `
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+      <aside class="sidebar" id="sidebarDrawer">
+        <div class="sidebar-header">
+          <span class="topbar-name">zenon</span>
+          <button class="sidebar-close" id="closeSidebarBtn" aria-label="Close">${ICONS.close}</button>
+        </div>
+        <a class="nav-item" href="${base}/">${ICONS.home}<span data-i18n="nav_home">Home</span></a>
+        <a class="nav-item" href="${base}/about/">${ICONS.about}<span data-i18n="nav_about">About</span></a>
+        <a class="nav-item" href="${base}/coding/">${ICONS.coding}<span data-i18n="nav_coding">Coding</span></a>
+        <a class="nav-item" href="https://zenon90.github.io/works">${ICONS.works}<span data-i18n="nav_works">Works</span></a>
+        <a class="nav-item" href="${base}/blog/">${ICONS.blog}<span data-i18n="nav_blog">Blog</span></a>
+        <a class="nav-item" href="${base}/discord/">${ICONS.discord}<span data-i18n="nav_discord">Discord</span></a>
+        <a class="nav-item" href="${base}/whatsapp/">${ICONS.whatsapp}<span data-i18n="nav_whatsapp">WhatsApp</span></a>
+        <a class="nav-item" href="${base}/chess/">${ICONS.chess}<span data-i18n="nav_chess">Chess</span></a>
+        <button class="nav-item" id="langSwitchBtn" type="button">${ICONS.lang}<span data-i18n="nav_lang">Language</span></button>
+        <a class="nav-item" href="${base}/contact/">${ICONS.contact}<span data-i18n="nav_contact">Talk to me</span></a>
+        <a class="nav-item" href="${base}/follow/">${ICONS.follow}<span data-i18n="nav_follow">Follow me</span></a>
+      </aside>
+    `;
+    const topbar = document.querySelector('.topbar');
+    if (topbar) {
+      topbar.insertAdjacentHTML('afterend', drawerHTML);
+    } else {
+      document.body.insertAdjacentHTML('afterbegin', drawerHTML);
+    }
+  } else {
+    const drawer = document.getElementById('sidebarDrawer');
+    if (!drawer.querySelector(`a[href*="/chess"]`)) {
+      const waLink = drawer.querySelector(`a[href*="/whatsapp"]`);
+      const chessLinkHTML = `<a class="nav-item" href="${base}/chess/">${ICONS.chess}<span data-i18n="nav_chess">Chess</span></a>`;
+      if (waLink) {
+        waLink.insertAdjacentHTML('afterend', chessLinkHTML);
+      } else {
+        drawer.insertAdjacentHTML('beforeend', chessLinkHTML);
+      }
+    }
+  }
 
-  document.body.insertAdjacentHTML('afterbegin', headerHTML);
-  document.body.insertAdjacentHTML('beforeend', footerHTML);
+  if (!document.querySelector('.site-footer')) {
+    const footerHTML = `
+      <footer class="site-footer">
+        <a class="footer-hand-link" href="https://zenon90.github.io/docs/no-ai">
+          <span>made fully by hand with zero AI-generated code</span>
+          ${ICONS.heart}
+        </a>
+        <div class="footer-brand">
+          <img src="${logoSrc}" alt="Zenon" loading="lazy" decoding="async">
+          <span>zenon90.github.io</span>
+        </div>
+        <div>zenon 90 © 2026 - 2027</div>
+      </footer>
+    `;
+    document.body.insertAdjacentHTML('beforeend', footerHTML);
+  }
 
   const openBtn = document.getElementById('openSidebarBtn');
   const closeBtn = document.getElementById('closeSidebarBtn');
@@ -349,19 +424,22 @@ function renderShell() {
   const drawer = document.getElementById('sidebarDrawer');
 
   const toggleDrawer = (state) => {
-    drawer.classList.toggle('open', state);
-    overlay.classList.toggle('active', state);
+    if (drawer) drawer.classList.toggle('open', state);
+    if (overlay) overlay.classList.toggle('active', state);
   };
 
-  openBtn.addEventListener('click', () => toggleDrawer(true));
-  closeBtn.addEventListener('click', () => toggleDrawer(false));
-  overlay.addEventListener('click', () => toggleDrawer(false));
+  if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
+  if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+  if (overlay) overlay.addEventListener('click', () => toggleDrawer(false));
 
-  document.getElementById('langSwitchBtn').addEventListener('click', () => {
-    const nextLang = getCurrentLang() === 'en' ? 'ar' : 'en';
-    applyLanguage(nextLang);
-    toggleDrawer(false);
-  });
+  const langBtn = document.getElementById('langSwitchBtn');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      const nextLang = getCurrentLang() === 'en' ? 'ar' : 'en';
+      applyLanguage(nextLang);
+      toggleDrawer(false);
+    });
+  }
 }
 
 function initHomeFeatures() {
@@ -926,6 +1004,67 @@ function initWhatsAppPage() {
   });
 }
 
+function initChessPage() {
+  const profileRoot = document.getElementById('chessProfileRoot');
+  if (profileRoot) {
+    subscribeFirebaseStream('chess', (data) => {
+      const d = data || {};
+      const isOnline = d.status === 'online' || d.connected === true || d.isOnline === true;
+      const dotEl = document.getElementById('chessPresenceDot') || document.querySelector('.chess-status-dot');
+      const labelEl = document.getElementById('chessStatusLabel') || document.querySelector('.chess-status-text');
+      const extraEl = document.getElementById('chessLastSeenExtra');
+
+      if (dotEl) {
+        dotEl.className = `presence-dot ${isOnline ? 'presence-online' : 'presence-offline'}`;
+        dotEl.style.backgroundColor = isOnline ? '#22c55e' : '#a929ff';
+      }
+
+      const lastSeenText = formatExactLastSeen(d.lastSeenTs, d.lastSeen, getCurrentLang());
+      if (labelEl) {
+        if (extraEl) {
+          labelEl.setAttribute('data-i18n', isOnline ? 'chess_online' : 'chess_offline');
+          extraEl.textContent = isOnline ? '' : (lastSeenText || ' : --:--');
+        } else {
+          const lang = getCurrentLang();
+          const dict = TRANSLATIONS[lang] || TRANSLATIONS.ar;
+          labelEl.textContent = isOnline
+            ? dict.chess_online
+            : `${dict.chess_offline}${lastSeenText || ' : --:--'}`;
+        }
+      }
+      applyLanguage(getCurrentLang());
+    });
+  }
+
+  const fightsGrid = document.getElementById('chessFightsGrid');
+  if (fightsGrid && fightsGrid.children.length === 0) {
+    (async () => {
+      let idx = 1;
+      while (idx <= 50) {
+        const fightUrl = `./fight${idx}.html`;
+        try {
+          const res = await fetch(fightUrl);
+          if (!res.ok) break;
+          const htmlText = await res.text();
+          const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+          const titleEl = doc.querySelector('h1');
+          if (!titleEl) break;
+          const card = document.createElement('a');
+          card.href = `./fight${idx}`;
+          card.className = 'bento-card col-6';
+          card.style.textDecoration = 'none';
+          card.innerHTML = `<h3 class="card-title" data-auto-translate="true">${titleEl.textContent.trim()}</h3>`;
+          fightsGrid.appendChild(card);
+          idx++;
+        } catch (e) {
+          break;
+        }
+      }
+      applyLanguage(getCurrentLang());
+    })();
+  }
+}
+
 async function initBlogListPage() {
   const grid = document.getElementById('blogCardsGrid');
   if (!grid) return;
@@ -976,5 +1115,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initBirthdayCountdown();
   initDiscordPage();
   initWhatsAppPage();
+  initChessPage();
   initBlogListPage();
 });
