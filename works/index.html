@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zenon - Works</title>
+  <link rel="icon" type="image/webp" href="../logo.webp">
+  <link rel="stylesheet" href="../style.css?v=12">
+  <style>
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+    .work-card {
+      background: rgba(20, 8, 36, 0.72);
+      border: 1.5px solid #6b1fb1;
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: 0 0 14px rgba(169, 41, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .work-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      border: 1px solid #a929ff;
+      color: #e08aff;
+      background: rgba(169, 41, 255, 0.12);
+    }
+    .work-title {
+      color: #c77dff;
+      font-size: 1.15rem;
+      margin: 0;
+    }
+    .work-desc {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin: 0;
+      opacity: 0.92;
+    }
+    .work-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .work-tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid rgba(169, 41, 255, 0.45);
+      color: #d8b4fe;
+    }
+    .work-link {
+      display: inline-block;
+      text-align: center;
+      padding: 0.55rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid #a929ff;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: background 0.2s ease;
+    }
+    .work-link:hover {
+      background: rgba(169, 41, 255, 0.25);
+    }
+  </style>
+</head>
+<body data-depth="1">
+  <main class="main-container">
+    <section class="hero-wrapper">
+      <div class="hero-top-section">
+        <h1 class="hero-title" data-i18n="nav_works">Works</h1>
+        <p class="hero-bio" data-auto-translate>
+          Software projects, tools, and experiments currently in development or published.
+        </p>
+      </div>
+
+      <div class="works-grid">
+        <article class="work-card">
+          <span class="work-badge" data-auto-translate>In Development</span>
+          <h2 class="work-title">Bytox Language</h2>
+          <p class="work-desc" data-auto-translate>
+            A specialized programming language designed for building automation bots quickly and cleanly.
+          </p>
+          <div class="work-tags">
+            <span class="work-tag">Language Design</span>
+            <span class="work-tag">Bots</span>
+            <span class="work-tag">Compiler</span>
+          </div>
+          <a class="work-link" href="../about/" data-auto-translate>Learn more in About</a>
+        </article>
+
+        <article class="work-card">
+          <span class="work-badge" data-auto-translate>Live</span>
+          <h2 class="work-title">Zenon Personal Web</h2>
+          <p class="work-desc" data-auto-translate>
+            Hand-coded personal portfolio featuring real-time Firebase status, weather canvas, and bilingual support.
+          </p>
+          <div class="work-tags">
+            <span class="work-tag">HTML5</span>
+            <span class="work-tag">CSS3</span>
+            <span class="work-tag">JavaScript</span>
+            <span class="work-tag">Firebase</span>
+          </div>
+          <a class="work-link" href="https://github.com/zenon90" target="_blank" rel="noopener" data-auto-translate>GitHub Profile</a>
+        </article>
+
+        <article class="work-card">
+          <span class="work-badge" data-auto-translate>Coming Soon</span>
+          <h2 class="work-title" data-auto-translate>Upcoming Releases</h2>
+          <p class="work-desc" data-auto-translate>
+            New open-source web tools and developer utilities are being built and will be published here soon.
+          </p>
+          <div class="work-tags">
+            <span class="work-tag">Open Source</span>
+            <span class="work-tag">Web Tools</span>
+          </div>
+          <a class="work-link" href="../contact/" data-auto-translate>Talk to me</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="../app.js?v=12"></script>
+</body>
+</html>
